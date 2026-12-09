@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAccount, usePublicClient, useReadContract, useReadContracts, useWriteContract, useConfig } from "wagmi";
+import { useAccount, useReadContract, useReadContracts, useWriteContract, useConfig } from "wagmi";
 import { waitForTransactionReceipt } from "wagmi/actions";
-import { parseAbiItem, type Address, type Abi } from "viem";
+import { type Address, type Abi } from "viem";
 import { vaultAbi, oracleHubAbi, tokenAbi, type VaultInfo } from "@parallel/shared";
 import { deployment } from "./config";
 
@@ -105,51 +105,12 @@ export function useBalances(tokens: Address[]) {
   return { balances: tokens.map((_, i) => (data?.[i]?.result as bigint | undefined) ?? 0n), refetch };
 }
 
-const navEvent = parseAbiItem(
-  "event NavSnapshot(uint256 nav, uint256 navPerShare, uint256 equityValue, int256 hedgeMtm, uint256 cash, uint256 usdPerLocal, uint256 timestamp)",
-);
-
 export interface NavPoint {
   t: number;
   navPerShare: number;
   usdPerLocal: number;
   hedgeMtm: number;
   equityValue: number;
-}
-
-/** NAV history from onchain NavSnapshot events (last ~40k blocks, chunked for public RPC limits). */
-export function useNavHistory(vault?: Address) {
-  const client = usePublicClient();
-  const [points, setPoints] = useState<NavPoint[]>([]);
-  useEffect(() => {
-    if (!client || !vault) return;
-    let cancelled = false;
-    (async () => {
-      const latest = await client.getBlockNumber();
-      const span = 40_000n;
-      const start = latest > span ? latest - span : 0n;
-      const all: NavPoint[] = [];
-      for (let from = start; from <= latest; from += 9_000n) {
-        const to = from + 8_999n > latest ? latest : from + 8_999n;
-        const logs = await client.getLogs({ address: vault, event: navEvent, fromBlock: from, toBlock: to });
-        for (const l of logs) {
-          const a = l.args;
-          all.push({
-            t: Number(a.timestamp) * 1000,
-            navPerShare: Number(a.navPerShare) / 1e6,
-            usdPerLocal: Number(a.usdPerLocal) / 1e18,
-            hedgeMtm: Number(a.hedgeMtm) / 1e6,
-            equityValue: Number(a.equityValue) / 1e6,
-          });
-        }
-      }
-      if (!cancelled) setPoints(all);
-    })().catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [client, vault]);
-  return points;
 }
 
 export interface Step {

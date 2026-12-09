@@ -98,7 +98,7 @@ export default function Landing() {
                 <Link href="/home" className="landing-btn primary">
                   <span className="mark" style={{ color: "#8FD8CB" }}>//</span>Try the demo
                 </Link>
-                <a href="https://github.com/CatDad0x/Parallel" className="landing-btn outline">
+                <a href="/docs" className="landing-btn outline">
                   <span className="mark" style={{ color: "#0f6e62" }}>//</span>Docs
                 </a>
               </div>

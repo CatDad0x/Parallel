@@ -2,19 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { usePublicClient } from "wagmi";
-import { parseAbiItem, type Address } from "viem";
-import { deployment, DEPLOY_BLOCK } from "./config";
-import { getLogsSplit } from "./logs";
+import type { Address } from "viem";
+import { deployment } from "./config";
+import { protocolEvents, same } from "./events";
 import type { Pt } from "@/components/Charts";
-
-const navEvent = parseAbiItem("event NavSnapshot(uint256 nav, uint256 navPerShare, uint256 equityValue, int256 hedgeMtm, uint256 cash, uint256 usdPerLocal, uint256 timestamp)");
 
 export interface NavPoint {
   t: number;
   navPerShare: number;
 }
 
-/** Share-price history per vault (lower-case address) from NavSnapshot events, last ~40k blocks. */
+/** Share-price history per vault (lower-case address) from NavSnapshot events. */
 export function useNavHistories(vaults: Address[]) {
   const client = usePublicClient();
   const key = vaults.map((v) => v.toLowerCase()).sort().join(",");
@@ -24,13 +22,11 @@ export function useNavHistories(vaults: Address[]) {
     const list = key.split(",") as Address[];
     let dead = false;
     (async () => {
-      const latest = await client.getBlockNumber();
-      const start = (latest > 40_000n ? latest - 40_000n : 0n) > DEPLOY_BLOCK ? (latest > 40_000n ? latest - 40_000n : 0n) : DEPLOY_BLOCK;
       const acc: Record<string, NavPoint[]> = {};
-      for (let from = start; from <= latest; from += 9_000n) {
-        const to = from + 8_999n > latest ? latest : from + 8_999n;
-        const logs = await getLogsSplit<{ address: string; args: { navPerShare: bigint; timestamp: bigint } }>(client, { address: list, event: navEvent }, from, to);
-        for (const l of logs) (acc[l.address.toLowerCase()] ??= []).push({ t: Number(l.args.timestamp) * 1000, navPerShare: Number(l.args.navPerShare) / 1e6 });
+      for (const l of await protocolEvents(client)) {
+        const vault = l.address.toLowerCase();
+        if (l.eventName !== "NavSnapshot" || !list.includes(vault as Address)) continue;
+        (acc[vault] ??= []).push({ t: Number(l.args.timestamp) * 1000, navPerShare: Number(l.args.navPerShare) / 1e6 });
       }
       for (const k of Object.keys(acc)) acc[k].sort((a, b) => a.t - b.t);
       if (!dead) setOut(acc);
@@ -68,15 +64,6 @@ export const pctSeries = (pts: NavPoint[]): Pt[] => (pts.length < 2 ? [] : pts.m
 
 // ------------------------------------------------------------------ activity log
 
-const ev = {
-  invested: parseAbiItem("event DepositedWith(address indexed user, address indexed vault, address token, uint256 amount, uint256 shares)"),
-  sold: parseAbiItem("event Withdraw(address indexed sender, address indexed receiver, address indexed owner, uint256 assets, uint256 shares)"),
-  borrow: parseAbiItem("event Borrow(bytes32 indexed id, address caller, address indexed onBehalf, address indexed receiver, uint256 assets, uint256 shares)"),
-  repay: parseAbiItem("event Repay(bytes32 indexed id, address indexed caller, address indexed onBehalf, uint256 assets, uint256 shares)"),
-  supply: parseAbiItem("event Supply(bytes32 indexed id, address indexed caller, address indexed onBehalf, uint256 assets, uint256 shares)"),
-  withdraw: parseAbiItem("event Withdraw(bytes32 indexed id, address caller, address indexed onBehalf, address indexed receiver, uint256 assets, uint256 shares)"),
-};
-
 export type ActivityKind = "Invest" | "Sell" | "Borrow" | "Repay" | "Lend" | "Withdraw";
 export interface Activity {
   kind: ActivityKind;
@@ -84,8 +71,6 @@ export interface Activity {
   block: bigint;
   t?: number;
 }
-
-type L = { blockNumber: bigint; args: Record<string, bigint> };
 
 /** The user's latest investing, selling, borrowing and lending actions, read from onchain events. */
 export function useActivity(user?: Address, limit = 6) {
@@ -95,24 +80,18 @@ export function useActivity(user?: Address, limit = 6) {
     if (!client || !user) return;
     let dead = false;
     (async () => {
-      const latest = await client.getBlockNumber();
-      const start = (latest > 60_000n ? latest - 60_000n : 0n) > DEPLOY_BLOCK ? (latest > 60_000n ? latest - 60_000n : 0n) : DEPLOY_BLOCK;
-      const vaults = deployment.vaults.map((v) => v.address);
       const out: Activity[] = [];
-      for (let f = start; f <= latest; f += 9_000n) {
-        const to = f + 8_999n > latest ? latest : f + 8_999n;
-        const g = (p: Record<string, unknown>) => getLogsSplit<L>(client, p, f, to);
-        const [inv, sold, br, rp, sp, wd] = await Promise.all([
-          g({ address: deployment.router, event: ev.invested, args: { user } }),
-          g({ address: vaults, event: ev.sold, args: { owner: user } }),
-          g({ address: deployment.morpho, event: ev.borrow, args: { onBehalf: user } }),
-          g({ address: deployment.morpho, event: ev.repay, args: { onBehalf: user } }),
-          g({ address: deployment.morpho, event: ev.supply, args: { onBehalf: user } }),
-          g({ address: deployment.morpho, event: ev.withdraw, args: { onBehalf: user } }),
-        ]);
-        const add = (kind: ActivityKind, ls: L[], f: string) => ls.forEach((l) => out.push({ kind, amount: Number(l.args[f]) / 1e6, block: l.blockNumber }));
-        add("Invest", inv, "amount"); add("Sell", sold, "assets"); add("Borrow", br, "assets");
-        add("Repay", rp, "assets"); add("Lend", sp, "assets"); add("Withdraw", wd, "assets");
+      for (const l of await protocolEvents(client)) {
+        const a = l.args;
+        const morpho = same(l.address, deployment.morpho);
+        const add = (kind: ActivityKind, amount: bigint) => out.push({ kind, amount: Number(amount) / 1e6, block: l.blockNumber });
+        if (l.eventName === "DepositedWith" && same(a.user, user)) add("Invest", a.amount);
+        else if (l.eventName === "Withdraw" && !morpho && same(a.owner, user)) add("Sell", a.assets);
+        else if (!morpho || !same(a.onBehalf, user)) continue;
+        else if (l.eventName === "Borrow") add("Borrow", a.assets);
+        else if (l.eventName === "Repay") add("Repay", a.assets);
+        else if (l.eventName === "Supply") add("Lend", a.assets);
+        else if (l.eventName === "Withdraw") add("Withdraw", a.assets);
       }
       out.sort((a, b) => (a.block === b.block ? 0 : a.block > b.block ? -1 : 1));
       const top = out.slice(0, limit);

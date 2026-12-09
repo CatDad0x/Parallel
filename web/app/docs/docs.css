@@ -1,0 +1,120 @@
+/* Docs pages. Uses the --pm-* brand tokens from pm.css. */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.doc { min-height: 100vh; }
+.doc a { color: var(--pm-accent-text); }
+.doc-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; background: var(--pm-bg); border-bottom: 1px solid var(--pm-line); }
+.doc a.doc-brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; color: var(--pm-ink); text-decoration: none; }
+.doc-tag { padding: 2px 7px; border: 1px solid var(--pm-line); border-radius: 4px; font-size: 11px; font-weight: 600; color: var(--pm-muted); }
+.doc a.doc-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--pm-accent); color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
+
+.doc-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+.doc-nav { position: sticky; top: 65px; align-self: start; max-height: calc(100vh - 65px); overflow-y: auto; padding: 32px 0; }
+.doc-nav > span { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pm-faint); }
+.doc-nav ol { list-style: none; margin: 10px 0 0; padding: 0; border-left: 1px solid var(--pm-line); }
+.doc-nav li a { display: block; padding: 6px 12px; font-size: 14px; color: var(--pm-muted); text-decoration: none; }
+.doc-nav li a:hover { color: var(--pm-ink); box-shadow: inset 2px 0 var(--pm-accent); }
+
+.doc-main { padding: 40px 0 64px; max-width: 760px; font-size: 16px; line-height: 1.65; }
+.doc-main h1 { margin: 0 0 14px; font-size: 40px; line-height: 1.1; letter-spacing: -0.03em; }
+.doc-main h2 { display: flex; gap: 10px; margin: 0 0 14px; font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; }
+.doc-main h3 { margin: 28px 0 6px; font-size: 17px; }
+.doc-main p { margin: 0 0 14px; }
+.doc-lede { font-size: 19px; line-height: 1.55; color: var(--pm-muted); }
+.doc-slash { color: var(--pm-accent); font-weight: 800; letter-spacing: -2px; }
+.doc-note { margin-top: 20px; padding: 14px 16px; border: 1px solid var(--pm-warn-line); border-radius: 8px; background: var(--pm-warn-bg); color: var(--pm-warn-text); font-size: 14px; }
+.doc-section { padding-top: 48px; scroll-margin-top: 56px; }
+
+.doc-fig { margin: 22px 0; padding: 20px; border: 1px solid var(--pm-line); border-radius: 8px; background: var(--pm-card); }
+.doc-fig figcaption { margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--pm-muted); }
+
+.doc-node { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--pm-line); border-radius: 8px; background: var(--pm-card); font-size: 14px; line-height: 1.45; }
+.doc-node span { font-size: 13px; color: var(--pm-muted); }
+.doc-node.accent { border-color: var(--pm-accent); background: var(--pm-accent-soft); }
+.doc-node.accent span { color: var(--pm-ink); }
+.doc-node.soft { background: var(--pm-bg); border-style: dashed; }
+.doc-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
+
+.doc-flow { display: flex; align-items: stretch; gap: 6px; }
+.doc-flow + .doc-flow { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--pm-line); }
+.doc-flow .doc-node { flex: 1 1 0; }
+.doc-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 70px; font-size: 11px; color: var(--pm-muted); text-align: center; }
+.doc-arrow i { position: relative; width: 44px; height: 2px; background: var(--pm-accent); }
+.doc-arrow i::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--pm-accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+
+.doc-sum { display: flex; align-items: stretch; gap: 8px; }
+.doc-sum .doc-node { flex: 1 1 0; }
+.doc-sum > b { align-self: center; font-size: 20px; color: var(--pm-accent); }
+
+.doc-seesaw { display: grid; grid-template-columns: 90px 1fr 1fr; gap: 8px; align-items: stretch; font-size: 14px; }
+.doc-seesaw > span { align-self: center; font-weight: 700; }
+.doc-seesaw > strong { font-size: 13px; color: var(--pm-muted); }
+
+.doc-bars { display: flex; flex-direction: column; gap: 16px; }
+.doc-bargroup > strong { display: block; margin-bottom: 6px; font-size: 14px; }
+.doc-barrow { display: grid; grid-template-columns: 130px 1fr 112px; gap: 10px; align-items: center; margin-top: 4px; font-size: 13px; }
+.doc-barrow span { color: var(--pm-muted); }
+.doc-barrow div { height: 12px; }
+.doc-barrow b { display: block; height: 100%; border-radius: 0 3px 3px 0; background: var(--pm-accent); }
+.doc-barrow b.plain { background: #aab4bf; }
+.doc-barrow em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+.doc-loan + .doc-loan { margin-top: 22px; }
+.doc-loan > strong { display: block; margin-bottom: 8px; font-size: 14px; }
+.doc-track { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
+.doc-track .safe, .doc-loankey i.safe { background: var(--pm-accent); }
+.doc-track .buffer, .doc-loankey i.buffer { background: var(--pm-warn-line); }
+.doc-track .danger, .doc-loankey i.danger { background: var(--pm-red); }
+.doc-loankey { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; }
+.doc-loankey i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.doc-loan p { margin: 0; font-size: 13px; color: var(--pm-muted); }
+
+.doc-chart { display: block; width: 100%; height: auto; }
+.doc-chart text { fill: var(--pm-muted); font-size: 12px; }
+.doc-chart .grid { stroke: var(--pm-line2); }
+.doc-chart .kink { stroke: var(--pm-faint); stroke-dasharray: 3 4; }
+.doc-chart path { fill: none; stroke-width: 2.5; }
+.doc-chart path.borrow { stroke: var(--pm-ink); }
+.doc-chart path.lend { stroke: var(--pm-accent); }
+.doc-chart text.lbl { font-weight: 700; }
+.doc-chart text.borrow-t { fill: var(--pm-ink); }
+.doc-chart text.lend-t { fill: var(--pm-accent-text); }
+
+.doc-steps, .doc-list { margin: 0 0 16px; padding-left: 20px; }
+.doc-steps li, .doc-list li { margin-bottom: 8px; }
+.doc-steps li::marker { font-weight: 700; color: var(--pm-accent); }
+
+.doc-table { margin: 6px 0 18px; overflow-x: auto; border: 1px solid var(--pm-line); border-radius: 8px; background: var(--pm-card); }
+.doc-table table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+.doc-table th, .doc-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--pm-line2); }
+.doc-table th { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--pm-muted); }
+.doc-table tr:last-child td { border-bottom: 0; }
+
+.doc-footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--pm-line); font-size: 13px; color: var(--pm-muted); }
+
+@media (max-width: 900px) {
+  .doc-body { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 16px; }
+  .doc-nav { position: static; max-height: none; padding: 24px 0 0; }
+  .doc-nav ol { display: flex; flex-wrap: wrap; gap: 6px; border: 0; }
+  .doc-nav li a { padding: 5px 10px; border: 1px solid var(--pm-line); border-radius: 6px; background: var(--pm-card); font-size: 13px; }
+  .doc-main { padding-top: 28px; }
+  .doc-main h1 { font-size: 32px; }
+  .doc-top { padding: 10px 16px; }
+}
+@media (max-width: 700px) {
+  .doc-three, .doc-flow, .doc-sum { display: flex; flex-direction: column; }
+  .doc-flow .doc-node, .doc-sum .doc-node { flex: none; }
+  .doc-arrow { flex-direction: row; gap: 10px; min-height: 40px; }
+  .doc-arrow i { width: 2px; height: 28px; }
+  .doc-arrow i::after { right: auto; left: -4px; top: auto; bottom: -1px; border-top: 8px solid var(--pm-accent); border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 0; }
+  .doc-seesaw { grid-template-columns: 70px 1fr 1fr; }
+  .doc-barrow { grid-template-columns: 1fr auto; }
+  .doc-barrow div { grid-column: 1 / -1; grid-row: 2; }
+  .doc-fig { padding: 14px; }
+}
+@media print {
+  .doc-top, .doc-nav, .doc-btn { display: none !important; }
+  .doc-body { display: block; }
+  .doc-fig, .doc-table { break-inside: avoid; }
+}

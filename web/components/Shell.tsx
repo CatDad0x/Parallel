@@ -31,7 +31,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { currency, setCurrency } = useCurrency();
   const onboarding = useOnboarding();
-  const bare = path === "/";
+  const bare = path === "/" || path === "/docs";
   if (bare) return <div className="pm-app" data-cur={currency}>{children}</div>;
   return (
     <TestMoneyCtx.Provider value={{ add: onboarding.addMore, busy: onboarding.busy || onboarding.setup === "running", failed: onboarding.setup === "error", error: onboarding.error, retry: onboarding.retry }}>
@@ -98,6 +98,9 @@ function Sidebar({ path, currency, setCurrency, onboarding }: { path: string; cu
           <span className={`pm-dot ${open === undefined ? "" : open ? "open" : "closed"}`} />
           {open === undefined ? "Checking US market…" : open ? "US market open" : "US market closed"}
         </span>
+        <Link href="/docs" style={{ fontSize: 12, color: "var(--pm-muted)", textDecoration: "none" }}>
+          How it works
+        </Link>
         <Link href="/advanced" style={{ fontSize: 12, color: "var(--pm-muted)", textDecoration: "none" }}>
           Advanced (for partner teams)
         </Link>
