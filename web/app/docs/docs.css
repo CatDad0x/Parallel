@@ -90,6 +90,7 @@ html { scroll-behavior: smooth; }
 .doc-table th, .doc-table td { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--pm-line2); }
 .doc-table th { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--pm-muted); }
 .doc-table tr:last-child td { border-bottom: 0; }
+.doc-address { font-family: ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }
 
 .doc-footer { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--pm-line); font-size: 13px; color: var(--pm-muted); }
 
