@@ -60,13 +60,14 @@ const PK = env(
 ) as Hex;
 const ONCE = process.argv.includes("--once");
 // Every transaction costs gas. Locally it is free, so run fast; on a public network run slowly.
-// PRICE_SECS must stay well under OracleHub.maxAge (1 hour on the demo deployment).
+// PRICE_SECS must stay well under OracleHub.maxAge (9 hours on the demo deployment).
 const LOCAL = CHAIN_ID === 31337;
-const PRICE_SECS = Number(env("PRICE_SECS", LOCAL ? "30" : "300"));
+const PRICE_SECS = Number(env("PRICE_SECS", LOCAL ? "30" : "14400"));
 const QUEUE_SECS = Number(env("QUEUE_SECS", "60")); // only sends when something is queued
-const REBALANCE_SECS = Number(env("REBALANCE_SECS", LOCAL ? "300" : "3600"));
+const REBALANCE_SECS = Number(env("REBALANCE_SECS", LOCAL ? "300" : "14400"));
+const MIRROR_SECS = Number(env("MIRROR_SECS", LOCAL ? "300" : "3600")); // only sends when out of sync
 const LIQ_SECS = Number(env("LIQ_SECS", "20")); // only sends when a loan is unhealthy
-const POKE_SECS = Number(env("POKE_SECS", LOCAL ? "900" : "3600"));
+const POKE_SECS = Number(env("POKE_SECS", LOCAL ? "900" : "14400"));
 const ROLL_DAYS = Number(env("ROLL_DAYS", "30"));
 const HEALTH_PORT = Number(env("HEALTH_PORT", "8787"));
 const DEPLOY_BLOCK = BigInt(env("DEPLOY_BLOCK", "0"));
@@ -420,7 +421,7 @@ async function main() {
   slow("queues", QUEUE_SECS, settleQueues);
   slow("rebalance", REBALANCE_SECS, rebalanceAll);
   slow("roll", 3600, () => rollIfDue());
-  slow("mirrorHedge", REBALANCE_SECS, mirrorHedge);
+  slow("mirrorHedge", MIRROR_SECS, mirrorHedge);
   slow("poke", POKE_SECS, pokeAll);
 }
 

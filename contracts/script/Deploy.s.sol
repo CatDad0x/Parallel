@@ -128,7 +128,7 @@ contract Deploy is Script {
         // Demo default: market forced open so the journey works at any hour (Brisbane daytime = US night).
         // Switch to AUTO or FORCE_CLOSED from the admin panel to demonstrate market-hours behaviour.
         c.oracle.setMarketMode(OracleHub.MarketMode.FORCE_OPEN);
-        if (c.demoPyth) c.oracle.setMaxAge(1 hours);
+        if (c.demoPyth) c.oracle.setMaxAge(9 hours);
         c.exchange = new SimExchange(IOracleHub(address(c.oracle)), c.admin);
         c.hedgeBook = new HedgeBook(IOracleHub(address(c.oracle)), c.admin);
         c.faucet = new Faucet(c.admin);
