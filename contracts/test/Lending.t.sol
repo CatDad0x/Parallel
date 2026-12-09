@@ -208,6 +208,35 @@ contract LendingTest is BaseTest {
         assertEq(router.healthFactor(hedgedMarket, alice), hf0);
     }
 
+    /// The pause lives in the price oracle that Morpho itself reads, so it binds direct callers too.
+    function test_pauseBindsDirectMorphoCalls() public {
+        vm.startPrank(alice);
+        audd.approve(address(router), 10_000e6);
+        router.depositToVaultAndBorrow(audHedgedIndex, address(audd), 10_000e6, 0, hedgedMarket, 5_000e6);
+        vm.stopPrank();
+
+        vm.prank(admin);
+        exchange.setDrift(-1_000); // 10% below the index: paused
+
+        // Direct Morpho borrow and liquidation both revert (the oracle reverts).
+        vm.prank(alice);
+        vm.expectRevert();
+        morpho.borrow(hedgedMarket, 10e6, 0, alice, alice);
+        audd.mint(liquidator, 1_000e6);
+        vm.startPrank(liquidator);
+        audd.approve(address(morpho), type(uint256).max);
+        vm.expectRevert();
+        morpho.liquidate(hedgedMarket, alice, 0, 1e6, "");
+        vm.stopPrank();
+
+        // Repaying and adding collateral still work.
+        audd.mint(alice, 100e6);
+        vm.startPrank(alice);
+        audd.approve(address(morpho), type(uint256).max);
+        morpho.repay(hedgedMarket, 100e6, 0, alice, "");
+        vm.stopPrank();
+    }
+
     function test_repayAllAndWithdrawWhileClosed() public {
         vm.startPrank(alice);
         audd.approve(address(router), type(uint256).max);
