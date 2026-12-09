@@ -59,11 +59,14 @@ const PK = env(
   "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d",
 ) as Hex;
 const ONCE = process.argv.includes("--once");
-const PRICE_SECS = Number(env("PRICE_SECS", "30"));
-const QUEUE_SECS = Number(env("QUEUE_SECS", "60"));
-const REBALANCE_SECS = Number(env("REBALANCE_SECS", "300"));
-const LIQ_SECS = Number(env("LIQ_SECS", "20"));
-const POKE_SECS = Number(env("POKE_SECS", "900"));
+// Every transaction costs gas. Locally it is free, so run fast; on a public network run slowly.
+// PRICE_SECS must stay well under OracleHub.maxAge (1 hour on the demo deployment).
+const LOCAL = CHAIN_ID === 31337;
+const PRICE_SECS = Number(env("PRICE_SECS", LOCAL ? "30" : "300"));
+const QUEUE_SECS = Number(env("QUEUE_SECS", "60")); // only sends when something is queued
+const REBALANCE_SECS = Number(env("REBALANCE_SECS", LOCAL ? "300" : "3600"));
+const LIQ_SECS = Number(env("LIQ_SECS", "20")); // only sends when a loan is unhealthy
+const POKE_SECS = Number(env("POKE_SECS", LOCAL ? "900" : "3600"));
 const ROLL_DAYS = Number(env("ROLL_DAYS", "30"));
 const HEALTH_PORT = Number(env("HEALTH_PORT", "8787"));
 const DEPLOY_BLOCK = BigInt(env("DEPLOY_BLOCK", "0"));
