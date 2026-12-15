@@ -123,17 +123,26 @@ html { scroll-behavior: smooth; }
 .map-wire.money :is(circle, polygon) { fill: var(--pm-accent); }
 .map-wire.shares :is(circle, polygon) { fill: #5b63c7; }
 .map-wire.data :is(circle, polygon) { fill: var(--pm-muted); }
+.map-wire.link path { stroke: var(--pm-ink); stroke-opacity: 0.35; }
+.map-wire.link circle { fill: var(--pm-ink); fill-opacity: 0.45; }
 .map-tag rect { fill: var(--pm-card); stroke-width: 1; }
 .map-tag text { font-size: 11.5px; font-weight: 600; fill: var(--pm-ink); }
-.map-tag.money rect { stroke: var(--pm-accent); }
-.map-tag.shares rect { stroke: #5b63c7; }
+.map-tag.money rect { stroke: var(--pm-accent); fill: #e6f3f0; }
+.map-tag.shares rect { stroke: #5b63c7; fill: #eceefb; }
 .map-tag.data rect { stroke: var(--pm-muted); }
+.map-tag circle { fill: var(--pm-ink); }
+.map-tag text.map-step { font-size: 10px; font-weight: 700; fill: #fff; }
 .map-node rect { fill: var(--pm-card); stroke: var(--pm-ink); stroke-opacity: 0.55; stroke-width: 1.2; }
-.map-node.hub rect { fill: var(--pm-accent); stroke: var(--pm-accent); stroke-opacity: 1; }
+.map-node.main rect { fill: var(--pm-accent); stroke: var(--pm-accent); stroke-opacity: 1; }
 .map-node.muted rect { stroke-dasharray: 4 3; stroke-opacity: 0.35; }
 .map-node .map-title { font-size: 14px; font-weight: 700; fill: var(--pm-ink); }
 .map-node .map-sub { font-size: 11.5px; fill: var(--pm-muted); }
-.map-node.hub :is(.map-title, .map-sub) { fill: #fff; }
+.map-node .map-icon { fill: none; stroke: var(--pm-accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.map-node.main :is(.map-title, .map-sub) { fill: #fff; }
+.map-node.main .map-icon { stroke: #fff; }
+.map-hub circle { fill: var(--pm-card); stroke: var(--pm-accent); stroke-width: 2; }
+.map-hub path { fill: none; stroke: var(--pm-accent); stroke-width: 6; }
+.map-hub text { font-size: 16px; font-weight: 800; fill: var(--pm-ink); }
 .map-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px; color: var(--pm-muted); }
 .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .map-legend i { display: inline-block; width: 18px; border-top: 2px solid var(--pm-accent); }

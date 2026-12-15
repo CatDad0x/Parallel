@@ -221,7 +221,7 @@ export default function Docs() {
               A <em>stablecoin</em> is a digital token meant to be worth one unit of a normal currency. AUDD is one for
               Australian dollars. The demo uses mock stablecoins.
             </p>
-            <Figure caption="The whole system. Investing and lending are separate pools of money, linked because vault shares can be used as collateral. A borrower is usually an investor.">
+            <Figure caption="Follow the numbers: 1 to 4 is investing, 5 and 6 is borrowing against that investment. Lenders supply a separate pool of money and earn interest on it.">
               <SystemMap />
             </Figure>
           </Section>
