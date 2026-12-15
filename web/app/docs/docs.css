@@ -36,12 +36,6 @@ html { scroll-behavior: smooth; }
 .doc-node.soft { background: var(--pm-bg); border-style: dashed; }
 .doc-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
 
-.doc-flow { display: flex; align-items: stretch; gap: 6px; }
-.doc-flow + .doc-flow { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--pm-line); }
-.doc-flow .doc-node { flex: 1 1 0; }
-.doc-arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 70px; font-size: 11px; color: var(--pm-muted); text-align: center; }
-.doc-arrow i { position: relative; width: 44px; height: 2px; background: var(--pm-accent); }
-.doc-arrow i::after { content: ""; position: absolute; right: -1px; top: -4px; border-left: 8px solid var(--pm-accent); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
 
 .doc-sum { display: flex; align-items: stretch; gap: 8px; }
 .doc-sum .doc-node { flex: 1 1 0; }
@@ -104,11 +98,7 @@ html { scroll-behavior: smooth; }
   .doc-top { padding: 10px 16px; }
 }
 @media (max-width: 700px) {
-  .doc-three, .doc-flow, .doc-sum { display: flex; flex-direction: column; }
-  .doc-flow .doc-node, .doc-sum .doc-node { flex: none; }
-  .doc-arrow { flex-direction: row; gap: 10px; min-height: 40px; }
-  .doc-arrow i { width: 2px; height: 28px; }
-  .doc-arrow i::after { right: auto; left: -4px; top: auto; bottom: -1px; border-top: 8px solid var(--pm-accent); border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 0; }
+  .doc-three, .doc-sum { display: flex; flex-direction: column; }
   .doc-seesaw { grid-template-columns: 70px 1fr 1fr; }
   .doc-barrow { grid-template-columns: 1fr auto; }
   .doc-barrow div { grid-column: 1 / -1; grid-row: 2; }
@@ -119,3 +109,40 @@ html { scroll-behavior: smooth; }
   .doc-body { display: block; }
   .doc-fig, .doc-table { break-inside: avoid; }
 }
+
+/* system-map diagrams */
+.map-scroll { overflow-x: auto; }
+.map svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.map-group rect { fill: var(--pm-line2); fill-opacity: 0.55; stroke: var(--pm-line); }
+.map-group rect.map-tab { fill: var(--pm-card); fill-opacity: 1; stroke: var(--pm-ink); stroke-opacity: 0.25; }
+.map-group text { font-size: 13px; font-weight: 700; fill: var(--pm-ink); }
+.map-wire path { fill: none; stroke-width: 1.3; }
+.map-wire.money path { stroke: var(--pm-accent); }
+.map-wire.shares path { stroke: #5b63c7; stroke-dasharray: 2 3; }
+.map-wire.data path { stroke: var(--pm-muted); stroke-dasharray: 6 4; }
+.map-wire.money :is(circle, polygon) { fill: var(--pm-accent); }
+.map-wire.shares :is(circle, polygon) { fill: #5b63c7; }
+.map-wire.data :is(circle, polygon) { fill: var(--pm-muted); }
+.map-tag rect { fill: var(--pm-card); stroke-width: 1; }
+.map-tag text { font-size: 11.5px; font-weight: 600; fill: var(--pm-ink); }
+.map-tag.money rect { stroke: var(--pm-accent); }
+.map-tag.shares rect { stroke: #5b63c7; }
+.map-tag.data rect { stroke: var(--pm-muted); }
+.map-node rect { fill: var(--pm-card); stroke: var(--pm-ink); stroke-opacity: 0.55; stroke-width: 1.2; }
+.map-node.hub rect { fill: var(--pm-accent); stroke: var(--pm-accent); stroke-opacity: 1; }
+.map-node.muted rect { stroke-dasharray: 4 3; stroke-opacity: 0.35; }
+.map-node .map-title { font-size: 14px; font-weight: 700; fill: var(--pm-ink); }
+.map-node .map-sub { font-size: 11.5px; fill: var(--pm-muted); }
+.map-node.hub :is(.map-title, .map-sub) { fill: #fff; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 12px; color: var(--pm-muted); }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend i { display: inline-block; width: 18px; border-top: 2px solid var(--pm-accent); }
+.map-legend i.shares { border-top: 2px dotted #5b63c7; }
+.map-legend i.data { border-top: 2px dashed var(--pm-muted); }
+.map-swipe { display: none !important; }
+@media (max-width: 700px) {
+  .map svg { min-width: 680px; }
+  .map-swipe { display: inline-flex !important; margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .map-mover { display: none; } }
+@media print { .map-mover { display: none; } .map svg { min-width: 0; } }

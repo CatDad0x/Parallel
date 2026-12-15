@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Shell";
 import { getDeployment } from "@parallel/shared";
+import { HedgeMap, PriceMap, SystemMap, VaultMap } from "./diagrams";
 import "./docs.css";
 
 export const metadata: Metadata = {
@@ -59,13 +60,6 @@ function Node({ title, children, tone }: { title: string; children?: ReactNode; 
     </div>
   );
 }
-
-const Arrow = ({ label }: { label?: string }) => (
-  <div className="doc-arrow">
-    <i aria-hidden="true" />
-    {label && <span>{label}</span>}
-  </div>
-);
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
@@ -227,21 +221,8 @@ export default function Docs() {
               A <em>stablecoin</em> is a digital token meant to be worth one unit of a normal currency. AUDD is one for
               Australian dollars. The demo uses mock stablecoins.
             </p>
-            <Figure caption="Investing and lending are separate pots of money. A vault share token is what links them: it can be used as collateral.">
-              <div className="doc-flow">
-                <Node title="Investor">Pays in A$ stablecoin</Node>
-                <Arrow label="deposits" />
-                <Node title="Vault" tone="accent">Buys US shares and sets up a currency hedge</Node>
-                <Arrow label="issues" />
-                <Node title="Vault share token">The investor's slice of the vault, such as pSPY</Node>
-              </div>
-              <div className="doc-flow">
-                <Node title="Lender">Supplies A$ stablecoin</Node>
-                <Arrow label="funds" />
-                <Node title="Lending market" tone="accent">Holds vault share tokens as collateral</Node>
-                <Arrow label="lends A$" />
-                <Node title="Borrower">Keeps their investment, receives cash</Node>
-              </div>
+            <Figure caption="The whole system. Investing and lending are separate pools of money, linked because vault shares can be used as collateral. A borrower is usually an investor.">
+              <SystemMap />
             </Figure>
           </Section>
 
@@ -276,6 +257,9 @@ export default function Docs() {
               <li><strong>It hedges the currency</strong> on the value of the shares it holds.</li>
               <li><strong>You receive vault share tokens.</strong> They are your proportion of the vault. You hold exposure to the shares, not the shares themselves.</li>
             </ol>
+            <Figure caption="Two products in three currencies makes six vaults, each with its own lending market.">
+              <VaultMap />
+            </Figure>
             <Table
               head={["Product", "What it holds", "Vaults"]}
               rows={[
@@ -308,18 +292,7 @@ export default function Docs() {
               <li><strong>The trading price</strong> is what the exchange will actually pay when shares are bought or sold. It can differ, especially when the US market is shut.</li>
             </ul>
             <Figure caption="One checked price for valuing things. A separate market price for trading.">
-              <div className="doc-flow">
-                <Node title="Price source">Share prices and exchange rates</Node>
-                <Arrow label="published" />
-                <Node title="Oracle checks" tone="accent">Rejects prices that are old, zero or negative, or too uncertain</Node>
-                <Arrow label="used for" />
-                <Node title="Reference value">What your investment is worth and whether a loan is safe</Node>
-              </div>
-              <div className="doc-flow">
-                <Node title="Exchange" tone="soft">Where shares are actually bought and sold</Node>
-                <Arrow label="compared with" />
-                <Node title="Price gap check">Warns sellers, or pauses lending actions, if it falls well below the reference</Node>
-              </div>
+              <PriceMap />
             </Figure>
             <p>
               <strong>In this demo the prices are simulated.</strong> Our own program starts from a fixed level for each
@@ -424,6 +397,9 @@ export default function Docs() {
               ]}
             />
             <h3>Coverage differs by currency</h3>
+            <Figure caption="Where each currency's risk goes">
+              <HedgeMap />
+            </Figure>
             <Table
               head={["Currency", "Outside hedge in the demo", "Outside venue"]}
               rows={[
