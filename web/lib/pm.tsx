@@ -124,10 +124,24 @@ export function SignInButton({ label = "Sign in", className = "pm-btn" }: { labe
 }
 
 function PrivySignIn({ label, className }: { label: string; className: string }) {
-  const { ready, login } = usePrivy();
+  const { ready, authenticated, login } = usePrivy();
+  const { isConnected } = useAccount();
+  const [opening, setOpening] = useState(false);
+  // Privy's sign-in box can take a few seconds to load, so show that something is happening.
+  const click = () => {
+    setOpening(true);
+    try {
+      login();
+    } catch (e) {
+      console.error("sign-in failed", e);
+    }
+    setTimeout(() => setOpening(false), 5_000);
+  };
+  // Signed in with Privy but the wallet is still connecting: calling login() again would do nothing.
+  const finishing = ready && authenticated && !isConnected;
   return (
-    <button className={className} disabled={!ready} onClick={login}>
-      {label}
+    <button className={className} disabled={!ready || finishing || opening} onClick={click}>
+      {!ready ? "Loading…" : finishing ? "Finishing sign-in…" : opening ? "Opening sign-in…" : label}
     </button>
   );
 }
