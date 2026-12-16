@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/Shell";
 import { getDeployment } from "@parallel/shared";
-import { HedgeMap, PriceMap, SystemMap, VaultMap } from "./diagrams";
+import { HedgeMap, LendMap, PriceMap, SystemMap, VaultMap } from "./diagrams";
 import "./docs.css";
 
 export const metadata: Metadata = {
@@ -221,7 +221,7 @@ export default function Docs() {
               A <em>stablecoin</em> is a digital token meant to be worth one unit of a normal currency. AUDD is one for
               Australian dollars. The demo uses mock stablecoins.
             </p>
-            <Figure caption="Follow the numbers: 1 to 4 is investing, 5 and 6 is borrowing against that investment. Lenders supply a separate pool of money and earn interest on it.">
+            <Figure caption="Invest, borrow and earn with your local currency. Deposit stablecoins into a Parallel vault to get currency-hedged exposure to US shares. Optionally use your vault shares as collateral to borrow stablecoins, or separately supply stablecoins to the lending market to earn variable interest. Share trading, prices and the outside currency hedge are simulated in this demo.">
               <SystemMap />
             </Figure>
           </Section>
@@ -397,7 +397,7 @@ export default function Docs() {
               ]}
             />
             <h3>Coverage differs by currency</h3>
-            <Figure caption="Where each currency's risk goes">
+            <Figure caption="Each currency has its own hedge pool. The pool's net currency exposure is meant to be offset with outside trades, so hedge effectiveness depends on available collateral, execution, funding and settlement. Settling outside profit, loss and margin back to the pools is not built yet. Rupees have no outside hedge.">
               <HedgeMap />
             </Figure>
             <Table
@@ -501,6 +501,9 @@ export default function Docs() {
               <li>You keep about A$4,940 of shares and owe A$2,250, which is a safer position.</li>
             </ol>
             <p>You can lower the risk at any time by repaying some of the loan or adding collateral.</p>
+            <Figure caption="Borrowers pledge vault shares and borrow stablecoins that lenders supply separately. A collateral oracle values the shares to judge whether a loan is safe. If the loan-to-value ratio passes the liquidation limit, any liquidator may repay debt in exchange for collateral and a bonus. Lender withdrawals depend on how much is available.">
+              <LendMap />
+            </Figure>
             <h3>How the limits were tested</h3>
             <p>
               We ran them against daily closing prices from January 2000 to November 2026, opening a maximum loan on every

@@ -1,6 +1,6 @@
-/** System-map diagrams for the docs: boxes with icons, right-angle wires and small arrows that travel along them. */
+/** Docs diagrams: boxes with icons, right-angle wires with arrowheads, and plain labels beside each wire. */
 
-type Tone = "money" | "shares" | "data" | "link";
+type Tone = "money" | "shares" | "fx" | "data" | "proposed" | "link";
 type Point = [number, number];
 /** Official partner logos in public/logos. Each sits on a small tile so it reads on the white boxes. */
 type Logo = "morpho" | "pyth";
@@ -11,18 +11,28 @@ const LOGOS: Record<Logo, { src: string; tile: string }> = {
 
 type Icon = "person" | "chart" | "shield" | "signal" | "globe";
 
-type Node = { x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: "main" | "muted"; icon?: Icon; logo?: Logo };
-/** `inside` writes the title within the panel, for panels that have wires entering from the top. */
-type Group = { x: number; y: number; w: number; h: number; title: string; inside?: boolean };
-type Wire = { points: Point[]; tone: Tone; tag?: string; at?: Point; step?: number; still?: boolean };
+/** `sim` is a dashed outline: simulated in this demo, or not built yet. */
+type Node = { x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: "main" | "sim"; icon?: Icon; logo?: Logo };
+/** `inside` writes the title within the panel; `dashed` marks a conditional branch. */
+type Group = { x: number; y: number; w: number; h: number; title: string; inside?: boolean; dashed?: boolean };
+/**
+ * A wire runs from the first point to the last. `tag` is a label ("|" starts a new line) placed at `at`:
+ * `side` puts it above or below that point (horizontal wires) or centred on it (vertical wires, with `align`).
+ * `both` puts an arrowhead at each end. `link` wires have none.
+ */
+type Wire = { points: Point[]; tone: Tone; tag?: string; at?: Point; side?: "above" | "below" | "mid"; align?: "start" | "middle" | "end"; both?: boolean; still?: boolean };
 type Hub = { x: number; y: number; r: number; title: string };
+/** Free text: column headings and short explanations. */
+type Note = { x: number; y: number; lines: string[]; align?: "start" | "middle" | "end"; head?: boolean };
 
-type Spec = { width: number; height: number; label: string; groups?: Group[]; wires: Wire[]; nodes: Node[]; hub?: Hub };
+type Spec = { width: number; height: number; label: string; groups?: Group[]; wires: Wire[]; nodes: Node[]; hub?: Hub; notes?: Note[] };
 
 const LEGEND: Partial<Record<Tone, string>> = {
-  money: "Stablecoin",
-  shares: "Vault Shares And Hedges",
-  data: "Prices",
+  money: "Stablecoins",
+  shares: "Vault shares and collateral",
+  fx: "Currency exposure",
+  data: "Prices and valuation",
+  proposed: "Proposed, not built",
 };
 
 const ICONS: Record<Icon, string> = {
@@ -33,11 +43,29 @@ const ICONS: Record<Icon, string> = {
   globe: "M11 2a9 9 0 1 1 0 18a9 9 0 0 1 0-18M2 11h18M11 2c5 5 5 13 0 18c-5-5-5-13 0-18",
 };
 
+const LINE = 14;
 const path = (points: Point[]) => points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
-const tagWidth = (w: Wire) => w.tag!.length * 6.3 + 18 + (w.step ? 18 : 0);
+/** An arrowhead whose tip is at `to`, pointing away from `from`. */
+const head = (from: Point, to: Point) => {
+  const deg = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI;
+  return `translate(${to[0]} ${to[1]}) rotate(${deg})`;
+};
 
-function Diagram({ width, height, label, groups = [], wires, nodes, hub }: Spec) {
-  const tones = [...new Set(wires.map((w) => w.tone))].filter((t) => LEGEND[t]);
+function Label({ tag, at, side = "above", align = "middle", tone }: { tag: string; at: Point; side?: "above" | "below" | "mid"; align?: "start" | "middle" | "end"; tone: Tone }) {
+  const lines = tag.split("|");
+  const first = side === "above" ? at[1] - 7 - (lines.length - 1) * LINE : side === "below" ? at[1] + 17 : at[1] + 4 - ((lines.length - 1) * LINE) / 2;
+  return (
+    <text className={`map-tag ${tone}`} textAnchor={align}>
+      {lines.map((l, i) => (
+        <tspan key={i} x={at[0]} y={first + i * LINE}>{l}</tspan>
+      ))}
+    </text>
+  );
+}
+
+function Diagram({ width, height, label, groups = [], wires, nodes, hub, notes = [] }: Spec) {
+  const tones = (Object.keys(LEGEND) as Tone[]).filter((t) => wires.some((w) => w.tone === t));
+  const hasSim = nodes.some((n) => n.kind === "sim");
   return (
     <div className="map">
       <div className="map-scroll">
@@ -45,44 +73,29 @@ function Diagram({ width, height, label, groups = [], wires, nodes, hub }: Spec)
           {groups.map((g) => {
             const tab = g.title.length * 8 + 30;
             return (
-              <g key={g.title} className="map-group">
+              <g key={g.title} className={`map-group ${g.dashed ? "dashed" : ""}`}>
                 <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={10} />
                 {!g.inside && <rect className="map-tab" x={g.x + 14} y={g.y - 14} width={tab} height={28} rx={5} />}
-                <text x={g.inside ? g.x + g.w / 2 : g.x + 14 + tab / 2} y={g.y + (g.inside ? 22 : 5)} textAnchor="middle">{g.title}</text>
+                <text x={g.inside ? g.x + g.w / 2 : g.x + 14 + tab / 2} y={g.y + (g.inside ? 24 : 5)} textAnchor="middle">{g.title}</text>
               </g>
             );
           })}
 
           {wires.map((w, i) => {
-            const end = w.points[w.points.length - 1];
+            const n = w.points.length;
+            const end = w.points[n - 1];
+            const plain = w.tone === "link";
             return (
               <g key={i} className={`map-wire ${w.tone}`}>
                 <path d={path(w.points)} />
-                <circle cx={w.points[0][0]} cy={w.points[0][1]} r={3.5} />
-                <circle cx={end[0]} cy={end[1]} r={3.5} />
-                {!w.still && (
-                  <polygon className="map-mover" points="-5,-4.5 5,0 -5,4.5">
+                {!plain && <circle cx={w.points[0][0]} cy={w.points[0][1]} r={w.both ? 0 : 3} />}
+                {!plain && <polygon className="map-head" points="-9,-5.500 0,0 -9,5.500" transform={head(w.points[n - 2], end)} />}
+                {w.both && <polygon className="map-head" points="-9,-5.500 0,0 -9,5.500" transform={head(w.points[1], w.points[0])} />}
+                {!w.still && !plain && w.tone !== "proposed" && (
+                  <polygon className="map-mover" points="-4,-3.500 4,0 -4,3.500">
                     <animateMotion dur="3.6s" begin={`${-(i % 5) * 0.7}s`} repeatCount="indefinite" rotate="auto" path={path(w.points)} />
                   </polygon>
                 )}
-              </g>
-            );
-          })}
-
-          {wires.map((w, i) => {
-            if (!w.tag || !w.at) return null;
-            const wide = tagWidth(w);
-            const left = w.at[0] - wide / 2;
-            return (
-              <g key={i} className={`map-tag ${w.tone}`}>
-                <rect x={left} y={w.at[1] - 11} width={wide} height={22} rx={5} />
-                {w.step && (
-                  <>
-                    <circle cx={left + 13} cy={w.at[1]} r={7.5} />
-                    <text className="map-step" x={left + 13} y={w.at[1] + 3.5} textAnchor="middle">{w.step}</text>
-                  </>
-                )}
-                <text x={w.at[0] + (w.step ? 9 : 0)} y={w.at[1] + 4} textAnchor="middle">{w.tag}</text>
               </g>
             );
           })}
@@ -101,7 +114,7 @@ function Diagram({ width, height, label, groups = [], wires, nodes, hub }: Spec)
             const cx = n.x + inset + (n.w - inset) / 2;
             return (
               <g key={`${n.title}-${n.x}-${n.y}`} className={`map-node ${n.kind ?? ""}`}>
-                <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={7} />
+                <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={8} />
                 {n.icon && <path className="map-icon" d={ICONS[n.icon]} transform={`translate(${n.x + 13} ${n.y + n.h / 2 - 11})`} />}
                 {n.logo && (
                   <>
@@ -114,59 +127,83 @@ function Diagram({ width, height, label, groups = [], wires, nodes, hub }: Spec)
               </g>
             );
           })}
+
+          {wires.map((w, i) => (w.tag && w.at ? <Label key={i} tag={w.tag} at={w.at} side={w.side} align={w.align} tone={w.tone} /> : null))}
+
+          {notes.map((n, i) => (
+            <text key={i} className={n.head ? "map-head-text" : "map-note"} textAnchor={n.align ?? "middle"}>
+              {n.lines.map((l, j) => (
+                <tspan key={j} x={n.x} y={n.y + j * LINE}>{l}</tspan>
+              ))}
+            </text>
+          ))}
         </svg>
       </div>
       <div className="map-legend">
         {tones.map((t) => (
           <span key={t}><i className={t} />{LEGEND[t]}</span>
         ))}
-        <span className="map-swipe">Swipe To See It All</span>
+        {hasSim && <span><b className="sim" />Dashed outline: simulated or not built</span>}
+        <span className="map-swipe">Swipe to see it all</span>
       </div>
     </div>
   );
 }
 
+/** 01: what Parallel does, with the main parts of each step. */
 export function SystemMap() {
   return (
     <Diagram
       width={800}
-      height={610}
-      label="Step 1, an investor deposits stablecoin into a Parallel vault. Step 2, the vault buys shares. Step 3, it hedges the currency. Step 4, the investor gets vault shares. Step 5, those shares can be used as collateral in a lending market. Step 6, the borrower gets a loan. Lenders supply the money and earn interest. A price oracle gives prices to the vault and the lending market."
-      groups={[{ x: 20, y: 440, w: 760, h: 150, title: "Lending And Borrowing" }]}
-      hub={{ x: 400, y: 252, r: 68, title: "Vault" }}
+      height={700}
+      label="Invest, borrow and earn. Invest: an investor deposits local-currency stablecoins into the Parallel vault, an S&P 500 or US tech vault, and receives vault shares. Selling reverses this. The vault holds tokenised US equities and a currency hedge. The hedge goes through a hedge pool, and the pool's net exposure is meant to be mirrored with outside trades on gTrade. A price oracle values the vaults and loans. Equities, prices, and the outside hedge are simulated in this demo. Borrow, which is optional: a vault share holder pledges vault shares as collateral in the Morpho lending market, borrows stablecoins and repays with interest. If a loan becomes unsafe, anyone can repay it and take the collateral plus a bonus. Earn: a separate lender supplies stablecoins to the lending market and withdraws them with interest."
+      groups={[
+        { x: 20, y: 24, w: 760, h: 398, title: "01 Invest" },
+        { x: 20, y: 470, w: 180, h: 200, title: "02 Borrow" },
+        { x: 300, y: 470, w: 200, h: 200, title: "Separate lending pool", inside: true },
+        { x: 600, y: 470, w: 180, h: 200, title: "03 Earn" },
+      ]}
       wires={[
-        { points: [[362, 76], [362, 196]], tone: "money", tag: "Deposits", at: [362, 110], step: 1 },
-        { points: [[438, 196], [438, 76]], tone: "shares", tag: "Gets Vault Shares", at: [450, 150], step: 4 },
-        { points: [[462, 222], [540, 222], [540, 180], [600, 180]], tone: "money", tag: "Buys Shares", at: [540, 201], step: 2 },
-        { points: [[338, 222], [260, 222], [260, 180], [200, 180]], tone: "shares", tag: "Hedges Currency", at: [260, 201], step: 3 },
-        { points: [[110, 210], [110, 292]], tone: "shares", tag: "Mirrors Risk", at: [110, 251] },
-        { points: [[600, 296], [540, 296], [540, 280], [463, 280]], tone: "data", tag: "Prices", at: [540, 296] },
-        { points: [[690, 324], [690, 392], [455, 392], [455, 488]], tone: "data", tag: "Prices", at: [600, 392] },
-        { points: [[380, 318], [380, 488]], tone: "shares", tag: "Shares As Collateral", at: [330, 362], step: 5 },
-        { points: [[320, 502], [176, 502]], tone: "money", tag: "Gets Loan", at: [248, 502], step: 6 },
-        { points: [[176, 538], [320, 538]], tone: "money", tag: "Repays", at: [248, 538] },
-        { points: [[624, 502], [480, 502]], tone: "money", tag: "Supplies", at: [552, 502] },
-        { points: [[480, 538], [624, 538]], tone: "money", tag: "Earns Interest", at: [552, 538] },
+        { points: [[355, 106], [355, 170]], tone: "money", tag: "Deposit|stablecoins", at: [345, 138], side: "mid", align: "end" },
+        { points: [[445, 170], [445, 106]], tone: "shares", tag: "Receive|vault shares", at: [455, 138], side: "mid", align: "start" },
+        { points: [[310, 206], [210, 206]], tone: "money", tag: "Invests in", at: [260, 206] },
+        { points: [[490, 206], [580, 206]], tone: "fx", tag: "Hedges with", at: [535, 206] },
+        { points: [[670, 234], [670, 262]], tone: "fx", tag: "Net exposure", at: [680, 248], side: "mid", align: "start" },
+        { points: [[670, 318], [670, 346]], tone: "fx", tag: "Mirror trades", at: [680, 332], side: "mid", align: "start" },
+        { points: [[210, 290], [400, 290], [400, 242]], tone: "data", tag: "Values shares", at: [305, 290] },
+        { points: [[300, 78], [10, 78], [10, 560], [30, 560]], tone: "shares", tag: "Optional: a share|holder can borrow", at: [155, 78] },
+        { points: [[180, 535], [320, 535]], tone: "shares", tag: "Shares as collateral", at: [250, 535] },
+        { points: [[320, 560], [180, 560]], tone: "money", tag: "Borrow stablecoins", at: [250, 560] },
+        { points: [[180, 585], [320, 585]], tone: "money", tag: "Repay with interest", at: [250, 585] },
+        { points: [[620, 548], [480, 548]], tone: "money", tag: "Supply stablecoins", at: [550, 548] },
+        { points: [[480, 572], [620, 572]], tone: "money", tag: "Withdraw + interest", at: [550, 572], side: "below" },
       ]}
       nodes={[
-        { x: 320, y: 20, w: 160, h: 56, title: "Investor", sub: "A$, € Or ₹", icon: "person" },
-        { x: 600, y: 152, w: 180, h: 56, title: "Stock Exchange", sub: "Simulated", icon: "chart" },
-        { x: 20, y: 152, w: 180, h: 56, title: "Hedge Pool", sub: "One Per Currency", icon: "shield" },
-        { x: 35, y: 292, w: 150, h: 46, title: "gTrade", sub: "Stand-In", icon: "globe", kind: "muted" },
-        { x: 600, y: 272, w: 180, h: 52, title: "Price Oracle", sub: "Fed By The Keeper", icon: "signal" },
-        { x: 36, y: 492, w: 140, h: 56, title: "Borrower", icon: "person" },
-        { x: 320, y: 488, w: 160, h: 64, title: "Lending Market", sub: "Morpho Blue", logo: "morpho", kind: "main" },
-        { x: 624, y: 492, w: 140, h: 56, title: "Lender", icon: "person" },
+        { x: 300, y: 50, w: 200, h: 56, title: "Investor", sub: "Local-currency stablecoins", icon: "person" },
+        { x: 30, y: 178, w: 180, h: 56, title: "US equities", sub: "Tokenised exposure", icon: "chart", kind: "sim" },
+        { x: 30, y: 262, w: 180, h: 56, title: "Price oracle", sub: "Prices vaults and loans", icon: "signal", kind: "sim" },
+        { x: 310, y: 170, w: 180, h: 72, title: "Parallel vault", sub: "S&P 500 or US tech", kind: "main" },
+        { x: 580, y: 178, w: 180, h: 56, title: "Currency hedging", sub: "Reduces currency risk", icon: "shield" },
+        { x: 580, y: 262, w: 180, h: 56, title: "Hedge pool", sub: "One per currency", icon: "shield" },
+        { x: 580, y: 346, w: 180, h: 56, title: "gTrade", sub: "Simulated stand-in", icon: "globe", kind: "sim" },
+        { x: 30, y: 515, w: 150, h: 90, title: "Borrower", sub: "Holds vault shares" },
+        { x: 320, y: 515, w: 160, h: 90, title: "Lending market", sub: "Morpho Blue", logo: "morpho", kind: "main" },
+        { x: 620, y: 515, w: 150, h: 90, title: "Lender", sub: "Earns variable interest" },
+      ]}
+      notes={[
+        { x: 40, y: 104, lines: ["Selling reverses it: shares", "go back, stablecoins come", "out. Orders wait if US", "markets are closed."], align: "start" },
+        { x: 400, y: 634, lines: ["Unsafe loans can be repaid by", "anyone, who takes the collateral", "plus a bonus."], align: "middle" },
       ]}
     />
   );
 }
 
+/** Six vaults: two products in three currencies. */
 export function VaultMap() {
   const clusters = [
-    { code: "AUD", title: "Australian Dollar", pay: "A$", x: 290, y: 140, top: true },
+    { code: "AUD", title: "Australian dollar", pay: "A$", x: 290, y: 140, top: true },
     { code: "EUR", title: "Euro", pay: "€", x: 30, y: 414, top: false },
-    { code: "INR", title: "Indian Rupee", pay: "₹", x: 550, y: 414, top: false },
+    { code: "INR", title: "Indian rupee", pay: "₹", x: 550, y: 414, top: false },
   ];
   return (
     <Diagram
@@ -185,42 +222,92 @@ export function VaultMap() {
           const vault = c.top ? c.y : c.y + 142;
           const mid = (investor + vault) / 2;
           return [
-            { points: [[a, investor], [a, vault]], tone: "money", tag: "Deposits", at: [a, mid - 12] },
-            { points: [[b, vault], [b, investor]], tone: "shares", tag: "Gets Shares", at: [b, mid + 12] },
+            { points: [[a, investor], [a, vault]], tone: "money", tag: "Deposits", at: [a - 9, mid], side: "mid", align: "end" },
+            { points: [[b, vault], [b, investor]], tone: "shares", tag: "Gets shares", at: [b + 9, mid], side: "mid", align: "start" },
           ];
         }),
       ]}
       nodes={clusters.flatMap((c): Node[] => [
         { x: c.x + 20, y: c.y + 36, w: 180, h: 42, title: `pSPY-${c.code}` },
         { x: c.x + 20, y: c.y + 86, w: 180, h: 42, title: `pUSTech-${c.code}` },
-        { x: c.x + 30, y: c.top ? 20 : 626, w: 160, h: 48, title: `${c.pay} Investor`, icon: "person" },
+        { x: c.x + 30, y: c.top ? 20 : 626, w: 160, h: 48, title: `${c.pay} investor`, icon: "person" },
       ])}
     />
   );
 }
 
+/** 02: how currency risk is reduced, and where it is not. */
 export function HedgeMap() {
   const rows = [
-    { y: 70, vault: "A$ Vaults", pool: "A$ Pool", venue: "EUR/USD + EUR/AUD", note: "2 Trades" },
-    { y: 160, vault: "€ Vaults", pool: "€ Pool", venue: "EUR/USD", note: "1 Trade" },
-    { y: 250, vault: "₹ Vaults", pool: "₹ Pool", venue: "No Market", note: "None" },
+    { c: 110, ccy: "AUD", ext: { title: "gTrade", sub: "Simulated: two trades" } },
+    { c: 270, ccy: "EUR", ext: { title: "gTrade", sub: "Simulated: one trade" } },
+    { c: 430, ccy: "INR", ext: undefined },
   ];
   return (
     <Diagram
       width={800}
-      height={300}
-      label="Each currency's vaults hedge against that currency's pool. The Australian dollar exposure is mirrored outside with two trades, the euro with one, and the rupee has no outside market."
-      groups={[{ x: 560, y: 24, w: 220, h: 262, title: "Outside Market" }]}
+      height={530}
+      label="Three currency lanes. In each, the vaults hedge against that currency's hedge pool. Gains and losses settle in cash between the vault and the pool. For Australian dollars and euros, the pool's net currency exposure is meant to be offset with outside trades on gTrade, which is simulated here. Settling outside profit, loss and margin back to the pools is proposed but not built. For rupees there is no outside hedge."
       wires={rows.flatMap((r): Wire[] => [
-        { points: [[180, r.y - 10], [290, r.y - 10]], tone: "money" },
-        { points: [[290, r.y + 10], [180, r.y + 10]], tone: "money" },
-        { points: [[450, r.y], [580, r.y]], tone: "shares", tag: r.note, at: [510, r.y], still: r.note === "None" },
+        { points: [[180, r.c - 14], [320, r.c - 14]], tone: "fx", tag: "Hedge exposure", at: [250, r.c - 14] },
+        { points: [[180, r.c + 14], [320, r.c + 14]], tone: "money", tag: "Cash settlement", at: [250, r.c + 14], side: "below", both: true },
+        ...(r.ext
+          ? ([
+              { points: [[480, r.c - 14], [600, r.c - 14]], tone: "fx", tag: "Offsets net|exposure", at: [540, r.c - 14] },
+              { points: [[600, r.c + 14], [480, r.c + 14]], tone: "proposed", tag: "Settlement back:|proposed,|not built", at: [540, r.c + 14], side: "below" },
+            ] as Wire[])
+          : []),
       ])}
       nodes={rows.flatMap((r): Node[] => [
-        { x: 20, y: r.y - 26, w: 160, h: 52, title: r.vault, sub: "Gain Or Loss", kind: "main" },
-        { x: 290, y: r.y - 26, w: 160, h: 52, title: r.pool, icon: "shield" },
-        { x: 580, y: r.y - 26, w: 180, h: 52, title: r.venue, sub: r.note === "None" ? "Pool Only" : "gTrade Stand-In", kind: r.note === "None" ? "muted" : undefined },
+        { x: 20, y: r.c - 38, w: 160, h: 76, title: `${r.ccy} vaults`, sub: "US equity exposure" },
+        { x: 320, y: r.c - 38, w: 160, h: 76, title: `${r.ccy} hedge pool`, sub: "Holds the collateral", icon: "shield" },
+        r.ext
+          ? { x: 600, y: r.c - 38, w: 180, h: 76, title: r.ext.title, sub: r.ext.sub, icon: "globe", kind: "sim" }
+          : { x: 600, y: r.c - 38, w: 180, h: 76, title: "No outside hedge", sub: "No market identified", kind: "sim" },
       ])}
+      notes={[
+        { x: 100, y: 28, lines: ["Vaults"], head: true },
+        { x: 400, y: 28, lines: ["Hedge pools"], head: true },
+        { x: 690, y: 28, lines: ["Outside venue"], head: true },
+        { x: 400, y: 496, lines: ["Cover can be partial: a hedge is capped by what its pool can back."], align: "middle" },
+      ]}
+    />
+  );
+}
+
+/** 03: borrowing, lending and what happens when a loan becomes unsafe. */
+export function LendMap() {
+  return (
+    <Diagram
+      width={800}
+      height={600}
+      label="Borrowing and liquidation. A borrower pledges vault shares as collateral to the Morpho lending market and borrows stablecoins, repays debt with interest, and can withdraw collateral while the loan stays safe. A lender supplies stablecoins and withdraws them with accrued interest, subject to available liquidity. A collateral oracle values the vault shares using prices and hedge value. If the loan becomes unsafe, anyone can act as a liquidator: repay some or all of the debt and receive collateral plus an incentive."
+      groups={[{ x: 40, y: 398, w: 720, h: 190, title: "If the loan is unsafe", dashed: true }]}
+      wires={[
+        { points: [[230, 60], [310, 60]], tone: "data", tag: "Inputs", at: [270, 60] },
+        { points: [[400, 90], [400, 210]], tone: "data", tag: "Share value", at: [410, 150], side: "mid", align: "start" },
+        { points: [[160, 236], [320, 236]], tone: "shares", tag: "Pledge vault shares", at: [240, 236] },
+        { points: [[320, 264], [160, 264]], tone: "money", tag: "Borrow stablecoins", at: [240, 264] },
+        { points: [[160, 292], [320, 292]], tone: "money", tag: "Repay debt and interest", at: [240, 292] },
+        { points: [[320, 320], [160, 320]], tone: "shares", tag: "Withdraw collateral", at: [240, 320] },
+        { points: [[640, 262], [480, 262]], tone: "money", tag: "Supply stablecoins", at: [560, 262] },
+        { points: [[480, 304], [640, 304]], tone: "money", tag: "Withdraw with interest", at: [560, 304] },
+        { points: [[370, 480], [370, 350]], tone: "money", tag: "Repays debt", at: [360, 420], side: "mid", align: "end" },
+        { points: [[430, 350], [430, 480]], tone: "shares", tag: "Gets collateral|plus a bonus", at: [440, 420], side: "mid", align: "start" },
+      ]}
+      nodes={[
+        { x: 20, y: 30, w: 210, h: 60, title: "Prices and hedge value", sub: "Simulated today", icon: "chart", kind: "sim" },
+        { x: 310, y: 30, w: 180, h: 60, title: "Collateral oracle", sub: "Values vault shares", icon: "signal" },
+        { x: 20, y: 210, w: 140, h: 140, title: "Borrower", sub: "Holds vault shares" },
+        { x: 320, y: 210, w: 160, h: 140, title: "Lending market", sub: "Morpho Blue", logo: "morpho", kind: "main" },
+        { x: 640, y: 210, w: 140, h: 140, title: "Lender", sub: "Interest builds up" },
+        { x: 310, y: 478, w: 180, h: 60, title: "Liquidator", sub: "Anyone can do this", icon: "shield" },
+      ]}
+      notes={[
+        { x: 520, y: 44, lines: ["Borrowing, liquidation and", "collateral withdrawal pause if", "the exchange price falls 10%", "below the index. Repaying stays open."], align: "start" },
+        { x: 60, y: 450, lines: ["Once a loan passes its limit,", "anyone can repay part or all", "of the debt and take the", "collateral worth that amount."], align: "start" },
+        { x: 590, y: 450, lines: ["The demo keeper does this", "too, but it is not the only", "liquidator."], align: "start" },
+      ]}
     />
   );
 }
@@ -232,21 +319,21 @@ export function PriceMap() {
       height={270}
       label="Prices are published to the oracle, which checks them and values vaults and loans. The exchange price is compared with the oracle price, and a large gap warns sellers or pauses lending actions."
       wires={[
-        { points: [[180, 62], [270, 62]], tone: "data", tag: "Publishes", at: [225, 40] },
+        { points: [[180, 62], [270, 62]], tone: "data", tag: "Publishes", at: [225, 62] },
         { points: [[450, 52], [520, 52], [520, 38], [590, 38]], tone: "data" },
         { points: [[450, 72], [520, 72], [520, 108], [590, 108]], tone: "data" },
-        { points: [[360, 88], [360, 196]], tone: "data", tag: "Reference Price", at: [360, 142] },
+        { points: [[360, 88], [360, 196]], tone: "data", tag: "Reference price", at: [370, 142], side: "mid", align: "start" },
         { points: [[180, 222], [270, 222]], tone: "data", tag: "Price", at: [225, 222] },
-        { points: [[450, 222], [590, 222]], tone: "data", tag: "Big Gap", at: [520, 222] },
+        { points: [[450, 222], [590, 222]], tone: "data", tag: "Big gap", at: [520, 222] },
       ]}
       nodes={[
-        { x: 20, y: 36, w: 160, h: 52, title: "Price Source", sub: "Simulated, Pyth Later", logo: "pyth" },
-        { x: 270, y: 36, w: 180, h: 52, title: "Price Oracle", sub: "Rejects Bad Prices", icon: "signal", kind: "main" },
-        { x: 590, y: 14, w: 190, h: 48, title: "Vault Value" },
-        { x: 590, y: 84, w: 190, h: 48, title: "Loan Safety" },
-        { x: 20, y: 196, w: 160, h: 52, title: "Exchange", sub: "Trading Price", icon: "chart" },
-        { x: 270, y: 196, w: 180, h: 52, title: "Gap Check" },
-        { x: 590, y: 196, w: 190, h: 52, title: "Warning Or Pause" },
+        { x: 20, y: 36, w: 160, h: 52, title: "Price source", sub: "Simulated, Pyth later", logo: "pyth", kind: "sim" },
+        { x: 270, y: 36, w: 180, h: 52, title: "Price oracle", sub: "Rejects bad prices", icon: "signal", kind: "main" },
+        { x: 590, y: 14, w: 190, h: 48, title: "Vault value" },
+        { x: 590, y: 84, w: 190, h: 48, title: "Loan safety" },
+        { x: 20, y: 196, w: 160, h: 52, title: "Exchange", sub: "Trading price", icon: "chart" },
+        { x: 270, y: 196, w: 180, h: 52, title: "Gap check" },
+        { x: 590, y: 196, w: 190, h: 52, title: "Warning or pause" },
       ]}
     />
   );
