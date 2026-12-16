@@ -713,6 +713,7 @@ export default function Docs() {
 
           <footer className="doc-footer">
             <p>Test network demo. Not an offer of any financial product, and not advice. Not affiliated with any stablecoin issuer.</p>
+            <p>Morpho and Pyth logos belong to their owners. Their use here does not mean either company endorses this demo.</p>
             <Link href="/home" className="doc-btn">Try the demo</Link>
           </footer>
         </main>

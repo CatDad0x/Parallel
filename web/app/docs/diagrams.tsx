@@ -2,9 +2,16 @@
 
 type Tone = "money" | "shares" | "data" | "link";
 type Point = [number, number];
+/** Official partner logos in public/logos. Each sits on a small tile so it reads on the white boxes. */
+type Logo = "morpho" | "pyth";
+const LOGOS: Record<Logo, { src: string; tile: string }> = {
+  morpho: { src: "/logos/Morpho-logo-symbol-lightmode.svg", tile: "#ffffff" },
+  pyth: { src: "/logos/pyth-logomark.svg", tile: "#5b2fb8" },
+};
+
 type Icon = "person" | "chart" | "shield" | "signal" | "globe";
 
-type Node = { x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: "main" | "muted"; icon?: Icon };
+type Node = { x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: "main" | "muted"; icon?: Icon; logo?: Logo };
 /** `inside` writes the title within the panel, for panels that have wires entering from the top. */
 type Group = { x: number; y: number; w: number; h: number; title: string; inside?: boolean };
 type Wire = { points: Point[]; tone: Tone; tag?: string; at?: Point; step?: number; still?: boolean };
@@ -90,12 +97,18 @@ function Diagram({ width, height, label, groups = [], wires, nodes, hub }: Spec)
           )}
 
           {nodes.map((n) => {
-            const inset = n.icon ? 30 : 0;
+            const inset = n.icon || n.logo ? 30 : 0;
             const cx = n.x + inset + (n.w - inset) / 2;
             return (
               <g key={`${n.title}-${n.x}-${n.y}`} className={`map-node ${n.kind ?? ""}`}>
                 <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={7} />
                 {n.icon && <path className="map-icon" d={ICONS[n.icon]} transform={`translate(${n.x + 13} ${n.y + n.h / 2 - 11})`} />}
+                {n.logo && (
+                  <>
+                    <rect className="map-logo-tile" x={n.x + 10} y={n.y + n.h / 2 - 13} width={26} height={26} rx={6} style={{ fill: LOGOS[n.logo].tile }} />
+                    <image href={LOGOS[n.logo].src} x={n.x + 14} y={n.y + n.h / 2 - 9} width={18} height={18} preserveAspectRatio="xMidYMid meet" aria-hidden="true" />
+                  </>
+                )}
                 <text className="map-title" x={cx} y={n.y + n.h / 2 + (n.sub ? -3 : 5)} textAnchor="middle">{n.title}</text>
                 {n.sub && <text className="map-sub" x={cx} y={n.y + n.h / 2 + 14} textAnchor="middle">{n.sub}</text>}
               </g>
@@ -142,7 +155,7 @@ export function SystemMap() {
         { x: 35, y: 292, w: 150, h: 46, title: "gTrade", sub: "Stand-In", icon: "globe", kind: "muted" },
         { x: 600, y: 272, w: 180, h: 52, title: "Price Oracle", sub: "Fed By The Keeper", icon: "signal" },
         { x: 36, y: 492, w: 140, h: 56, title: "Borrower", icon: "person" },
-        { x: 320, y: 488, w: 160, h: 64, title: "Lending Market", sub: "Morpho Blue", kind: "main" },
+        { x: 320, y: 488, w: 160, h: 64, title: "Lending Market", sub: "Morpho Blue", logo: "morpho", kind: "main" },
         { x: 624, y: 492, w: 140, h: 56, title: "Lender", icon: "person" },
       ]}
     />
@@ -227,7 +240,7 @@ export function PriceMap() {
         { points: [[450, 222], [590, 222]], tone: "data", tag: "Big Gap", at: [520, 222] },
       ]}
       nodes={[
-        { x: 20, y: 36, w: 160, h: 52, title: "Price Source", sub: "Simulated Today", icon: "globe" },
+        { x: 20, y: 36, w: 160, h: 52, title: "Price Source", sub: "Simulated, Pyth Later", logo: "pyth" },
         { x: 270, y: 36, w: 180, h: 52, title: "Price Oracle", sub: "Rejects Bad Prices", icon: "signal", kind: "main" },
         { x: 590, y: 14, w: 190, h: 48, title: "Vault Value" },
         { x: 590, y: 84, w: 190, h: 48, title: "Loan Safety" },
