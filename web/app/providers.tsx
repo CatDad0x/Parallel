@@ -33,8 +33,11 @@ function EnsureWallet() {
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { refetchInterval: 8_000 } } }));
 
-  if (PRIVY_APP_ID) {
-    const config = createPrivyConfig({ chains: [chain], transports });
+  // Built once. Re-creating this on every page change resets wagmi and drops the wallet connection.
+  const [privyConfig] = useState(() => (PRIVY_APP_ID ? createPrivyConfig({ chains: [chain], transports }) : undefined));
+
+  if (PRIVY_APP_ID && privyConfig) {
+    const config = privyConfig;
     return (
       <PrivyProvider
         appId={PRIVY_APP_ID}
