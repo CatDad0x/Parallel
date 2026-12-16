@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { useAccount, useDisconnect } from "wagmi";
+import { useAccount } from "wagmi";
 import { CURRENCIES, type Currency } from "@parallel/shared";
 import { useCurrency } from "@/lib/currency";
 import { useMarketOpen } from "@/lib/hooks";
-import { SignInButton, Slash, useOnboarding, useWallet, fmtMoney, Notice, TestMoneyCtx, TestMoneyCard } from "@/lib/pm";
+import { SignInButton, SignOutButton, Slash, useOnboarding, useWallet, fmtMoney, Notice, TestMoneyCtx, TestMoneyCard } from "@/lib/pm";
 import { short } from "@/lib/format";
 
 const NAV = [
@@ -49,7 +49,6 @@ type Onboarding = ReturnType<typeof useOnboarding>;
 
 function Sidebar({ path, currency, setCurrency, onboarding }: { path: string; currency: Currency; setCurrency: (c: Currency) => void; onboarding: Onboarding }) {
   const { isConnected, address } = useAccount();
-  const { disconnect } = useDisconnect();
   const { balance, symbol } = useWallet();
   const { open } = useMarketOpen();
   return (
@@ -85,11 +84,11 @@ function Sidebar({ path, currency, setCurrency, onboarding }: { path: string; cu
               <strong className="num">{fmtMoney(balance, symbol)}</strong>
             </div>
             <button className="pm-btn sec sm" onClick={onboarding.addMore} disabled={onboarding.busy || onboarding.setup === "running"}>
-              <Slash /> Add money
+              <Slash />Add money
             </button>
-            <button className="pm-link" style={{ alignSelf: "flex-start", fontWeight: 500 }} onClick={() => disconnect()}>
+            <SignOutButton className="pm-link" style={{ alignSelf: "flex-start", fontWeight: 500 }}>
               {short(address)} · Sign out
-            </button>
+            </SignOutButton>
           </>
         ) : (
           <SignInButton label="Sign in" className="pm-btn sm" />

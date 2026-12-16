@@ -109,7 +109,7 @@ export default function Home() {
           <div className="pm-card">
             <div className="pm-row pm-spread" style={{ padding: "14px 18px", borderBottom: "1px solid var(--pm-line2)" }}>
               <h2 style={{ fontSize: 14 }}><Slash />Your investments over time</h2>
-              <div className="pm-row" style={{ gap: 6 }}>
+              <div className="pm-rangebar" role="group" aria-label="Chart range">
                 {([["1H", 3_600_000], ["6H", 21_600_000], ["All", 0]] as const).map(([l, ms]) => (
                   <button key={l} className="pm-chip" aria-pressed={range === ms} onClick={() => setRange(ms)}>{l}</button>
                 ))}

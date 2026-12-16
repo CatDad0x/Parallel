@@ -161,7 +161,7 @@ export default function Portfolio() {
 
       <div className="pm-pad pm-grid" style={{ paddingTop: 16 }}>
         <section className="pm-panel" aria-labelledby="h-loan">
-          <div className="pm-row pm-spread"><h2 id="h-loan" style={{ fontSize: 16 }}><Slash /> Your loan</h2></div>
+          <div className="pm-row pm-spread"><h2 id="h-loan" style={{ fontSize: 16 }}><Slash />Your loan</h2></div>
           {activeLoans.length === 0 ? (
             <p className="pm-muted">You haven&rsquo;t borrowed anything. <Link href="/borrow" className="pm-link">See how much you could borrow</Link></p>
           ) : (
@@ -181,7 +181,7 @@ export default function Portfolio() {
           )}
         </section>
         <section className="pm-panel">
-          <h2 style={{ fontSize: 16 }}><Slash /> Waiting for the market to open</h2>
+          <h2 style={{ fontSize: 16 }}><Slash />Waiting for the market to open</h2>
           {stats.length > 0 ? stats.map((s) => <PendingRequests key={s.info.address} vault={s.info.address} />) : null}
           <p className="pm-small pm-muted">Orders placed while US markets are closed appear here until they go through.</p>
         </section>

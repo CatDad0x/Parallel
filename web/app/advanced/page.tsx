@@ -46,7 +46,7 @@ export default function Advanced() {
       </div>
 
       <section className="pm-panel">
-        <h2 style={{ fontSize: 18 }}><Slash /> Exchange price gap (demo)</h2>
+        <h2 style={{ fontSize: 18 }}><Slash />Exchange price gap (demo)</h2>
         <p className="pm-muted">
           The vault values your shares at the market price. Selling happens on an exchange, whose price can differ. Slide this to
           see the warnings users get when the exchange price is below the market price.
@@ -68,7 +68,7 @@ export default function Advanced() {
       <HedgeStatus />
 
       <section className="pm-panel">
-        <h2 style={{ fontSize: 18 }}><Slash /> System</h2>
+        <h2 style={{ fontSize: 18 }}><Slash />System</h2>
         <div className="pm-inner">
           <div className="pm-line"><span className="pm-muted">US market</span><strong>{open === undefined ? "…" : open ? "Open" : "Closed"}</strong></div>
           <div className="pm-line"><span className="pm-muted">Keeper</span><strong>{!KEEPER_URL ? "Not configured" : keeper?.ok ? "Running" : keeper ? "Not reachable" : "…"}</strong></div>
@@ -87,7 +87,7 @@ function HedgeStatus() {
   const rows = (["AUD", "EUR", "INR"] as const).map((c) => ({ c, key: stringToHexBytes32(c) }));
   return (
     <section className="pm-panel">
-      <h2 style={{ fontSize: 18 }}><Slash /> Currency protection (hedge)</h2>
+      <h2 style={{ fontSize: 18 }}><Slash />Currency protection (hedge)</h2>
       <p className="pm-muted">
         The vaults mark the hedge from live prices, so deposits and sales stay instant. A keeper mirrors the total on an outside
         venue (gTrade on Base). On this test network the venue is a mock.

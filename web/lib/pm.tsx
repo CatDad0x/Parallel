@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useAccount, useConnect, useReadContract, useReadContracts } from "wagmi";
+import { useAccount, useConnect, useDisconnect, useReadContract, useReadContracts } from "wagmi";
 import { usePrivy } from "@privy-io/react-auth";
 import { CURRENCIES, exchangeAbi, faucetAbi, morphoAbi, oracleHubAbi, routerAbi, marketParams, type MarketInfo, type VaultInfo } from "@parallel/shared";
 import { deployment, USE_MOCK_WALLET, PRIVY_APP_ID } from "./config";
@@ -124,26 +124,40 @@ export function SignInButton({ label = "Sign in", className = "pm-btn" }: { labe
 }
 
 function PrivySignIn({ label, className }: { label: string; className: string }) {
-  const { ready, authenticated, login } = usePrivy();
+  const { ready, authenticated, login, logout } = usePrivy();
   const { isConnected } = useAccount();
   const [opening, setOpening] = useState(false);
   // Privy's sign-in box can take a few seconds to load, so show that something is happening.
-  const click = () => {
+  const click = async () => {
     setOpening(true);
     try {
+      // Still signed in with Privy but disconnected here (an old sign-out): login() would do nothing, so reset first.
+      if (authenticated && !isConnected) await logout();
       login();
     } catch (e) {
       console.error("sign-in failed", e);
     }
     setTimeout(() => setOpening(false), 5_000);
   };
-  // Signed in with Privy but the wallet is still connecting: calling login() again would do nothing.
-  const finishing = ready && authenticated && !isConnected;
   return (
-    <button className={className} disabled={!ready || finishing || opening} onClick={click}>
-      {!ready ? "Loading…" : finishing ? "Finishing sign-in…" : opening ? "Opening sign-in…" : label}
+    <button className={className} disabled={!ready || opening} onClick={click}>
+      {!ready ? "Loading…" : opening ? "Opening sign-in…" : label}
     </button>
   );
+}
+
+/** Signs out of the wallet and, when Privy is in use, out of Privy too (otherwise the next sign-in does nothing). */
+export function SignOutButton({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+  return PRIVY_APP_ID ? <PrivySignOut className={className} style={style}>{children}</PrivySignOut> : <WagmiSignOut className={className} style={style}>{children}</WagmiSignOut>;
+}
+function PrivySignOut({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+  const { logout } = usePrivy();
+  const { disconnect } = useDisconnect();
+  return <button className={className} style={style} onClick={async () => { disconnect(); await logout(); }}>{children}</button>;
+}
+function WagmiSignOut({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
+  const { disconnect } = useDisconnect();
+  return <button className={className} style={style} onClick={() => disconnect()}>{children}</button>;
 }
 
 function WagmiSignIn({ label, className }: { label: string; className: string }) {

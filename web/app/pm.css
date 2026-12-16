@@ -45,7 +45,9 @@
 .pm-nav { display: flex; flex-direction: column; gap: 2px; }
 .pm-nav a { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border-radius: 6px; color: var(--pm-muted); text-decoration: none; }
 .pm-nav a[aria-current="page"] { background: #ebeff4; color: var(--pm-ink); font-weight: 700; }
-.pm-slash { color: var(--pm-accent); font-weight: 800; letter-spacing: -2px; }
+.pm-slash { color: var(--pm-accent); font-weight: 800; letter-spacing: -2px; margin-right: 0.35em; }
+/* these parents already add a gap */
+.pm-eyebrow .pm-slash, .pm-sec > h2 .pm-slash, .pm-nav .pm-slash, .pm-btn .pm-slash { margin-right: 0; }
 .pm-foot { display: flex; flex-direction: column; gap: 12px; margin-top: auto; padding: 16px 12px 0; border-top: 1px solid var(--pm-line); }
 .pm-foot small { font-size: 11px; line-height: 1.5; color: var(--pm-muted); }
 .pm-money { display: flex; flex-direction: column; gap: 2px; }
@@ -84,8 +86,12 @@
 .pm-btn.sm { min-height: 34px; padding: 0 12px; font-size: 13px; border-radius: 6px; }
 .pm-btn.wide { width: 100%; min-height: 52px; }
 .pm-link { background: none; border: 0; padding: 0; color: var(--pm-accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; font-size: 13px; }
-.pm-chip { flex: 1; min-height: 38px; border: 0; border-radius: 999px; background: #fff; color: var(--pm-ink); font-size: 13px; font-weight: 600; }
+.pm-chip { flex: 1; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #fff; color: var(--pm-ink); font-size: 13px; font-weight: 600; }
 .pm-chip[aria-pressed="true"] { background: var(--pm-ink); color: #fff; }
+/* small segmented control for chart ranges */
+.pm-rangebar { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #eceff3; }
+.pm-rangebar .pm-chip { flex: none; min-height: 28px; min-width: 44px; padding: 0 12px; background: transparent; color: var(--pm-muted); font-size: 12px; }
+.pm-rangebar .pm-chip[aria-pressed="true"] { background: #fff; color: var(--pm-ink); box-shadow: 0 1px 2px rgba(20, 34, 46, 0.18); }
 
 /* product card */
 .pm-product { display: flex; flex-direction: column; gap: 16px; padding: 22px; background: #f1f1ec; border-radius: 24px; }

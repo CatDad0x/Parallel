@@ -84,7 +84,7 @@ function Panel({ st, onDone }: { st: MarketState; onDone: () => void }) {
 
   return (
     <div className="pm-panel" style={{ maxWidth: 520 }}>
-      <h2 style={{ fontSize: 18 }}><Slash /> {mode === "supply" ? "Lend" : "Withdraw"}</h2>
+      <h2 style={{ fontSize: 18 }}><Slash />{mode === "supply" ? "Lend" : "Withdraw"}</h2>
       <div className="pm-seg" role="group" aria-label="Lend or withdraw">
         <button aria-pressed={mode === "supply"} onClick={() => setMode("supply")}>Lend</button>
         <button aria-pressed={mode === "withdraw"} onClick={() => setMode("withdraw")}>Withdraw</button>
