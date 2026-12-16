@@ -69,7 +69,7 @@ function PlainWagmi({ children, queryClient }: { children: ReactNode; queryClien
       ssr: true,
       connectors: [
         injected(),
-        coinbaseWallet({ appName: "Parallel Markets (testnet demo)", preference: "smartWalletOnly" }),
+        coinbaseWallet({ appName: "Parallel Markets", preference: "smartWalletOnly" }),
         ...(USE_MOCK_WALLET ? [mock({ accounts: LOCAL_ACCOUNTS, features: { reconnect: true } })] : []),
       ],
     }),

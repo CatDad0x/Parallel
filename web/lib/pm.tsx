@@ -180,7 +180,7 @@ export function useOnboarding() {
       return "fail";
     })().then(async (r) => {
       if (r === "direct") {
-        const ok = await steps.run([{ label: "Adding test money", address: deployment.faucet, abi: faucetAbi, functionName: "claim" }], "");
+        const ok = await steps.run([{ label: "Adding money", address: deployment.faucet, abi: faucetAbi, functionName: "claim" }], "");
         setSetup(ok ? "done" : "error");
       } else setSetup(r === "ok" ? "done" : "error");
       refetchBalance();
@@ -298,7 +298,7 @@ export function MarketClosedNotice({ what }: { what: string }) {
 export function TestMoneyCard() {
   const t = useTestMoney();
   return (
-    <section className="pm-money-card" aria-label="Get test money">
+    <section className="pm-money-card" aria-label="Get demo money">
       <span aria-hidden="true" className="pm-icon">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="6" width="18" height="13" rx="3" />
@@ -306,21 +306,21 @@ export function TestMoneyCard() {
         </svg>
       </span>
       <div style={{ display: "grid", gap: 4 }}>
-        <strong style={{ fontSize: 18, letterSpacing: -0.4 }}>Start with test money</strong>
+        <strong style={{ fontSize: 18, letterSpacing: -0.4 }}>Start with demo money</strong>
         <span className="pm-muted">Get some pretend money to try investing and borrowing. It has no real value.</span>
       </div>
       {t.failed && (
         <div className="pm-note red" role="alert" style={{ alignSelf: "stretch" }}>
           <div style={{ display: "grid", gap: 2 }}>
-            <strong>We couldn&rsquo;t add your test money</strong>
-            <span>{t.error ?? "The test network is busy. Nothing was charged. Try again in a minute."}</span>
+            <strong>We couldn&rsquo;t add your demo money</strong>
+            <span>{t.error ?? "The network is busy. Nothing was charged. Try again in a minute."}</span>
           </div>
         </div>
       )}
       <button className="pm-btn" onClick={t.failed ? t.retry : t.add} disabled={t.busy}>
-        {t.busy ? "Adding…" : t.failed ? "Try again" : "Add test money"}
+        {t.busy ? "Adding…" : t.failed ? "Try again" : "Add money"}
       </button>
-      <span className="pm-small pm-muted">You can still look around. Investing needs test money first.</span>
+      <span className="pm-small pm-muted">You can still look around. Investing needs demo money first.</span>
     </section>
   );
 }

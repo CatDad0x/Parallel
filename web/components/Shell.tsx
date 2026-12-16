@@ -81,11 +81,11 @@ function Sidebar({ path, currency, setCurrency, onboarding }: { path: string; cu
         {isConnected ? (
           <>
             <div className="pm-money">
-              <span>Test money</span>
+              <span>Balance</span>
               <strong className="num">{fmtMoney(balance, symbol)}</strong>
             </div>
             <button className="pm-btn sec sm" onClick={onboarding.addMore} disabled={onboarding.busy || onboarding.setup === "running"}>
-              <Slash /> Add test money
+              <Slash /> Add money
             </button>
             <button className="pm-link" style={{ alignSelf: "flex-start", fontWeight: 500 }} onClick={() => disconnect()}>
               {short(address)} · Sign out
@@ -104,7 +104,7 @@ function Sidebar({ path, currency, setCurrency, onboarding }: { path: string; cu
         <Link href="/advanced" style={{ fontSize: 12, color: "var(--pm-muted)", textDecoration: "none" }}>
           Advanced (for partner teams)
         </Link>
-        <small>Base Sepolia test network. Not affiliated with any stablecoin issuer.</small>
+        <small>Demo only, no real money. Not affiliated with any stablecoin issuer.</small>
       </div>
     </aside>
   );
@@ -116,21 +116,15 @@ function Gate({ children, onboarding }: { children: ReactNode; onboarding: Onboa
   const { isConnected } = useAccount();
   const { balance } = useWallet();
   const open = path.startsWith("/advanced") || path.startsWith("/admin") || path.startsWith("/simulator");
-  if (!isConnected && !open) {
-    return (
-      <div className="pm-pad" style={{ maxWidth: 560, paddingTop: 80 }}>
-        <h1 className="pm-h1">Sign in to try it</h1>
-        <p className="pm-lede">It takes one tap, and we add test money to your account. Nothing here is real money.</p>
-        <div>
-          <SignInButton label="Sign in and get test money" className="pm-btn" />
-        </div>
-      </div>
-    );
-  }
   return (
     <>
+      {!isConnected && !open && (
+        <div className="pm-preview" role="status">
+          <span>You&rsquo;re looking around. Sign in to invest, borrow or earn. It takes one tap and we add demo money to your account.</span>
+        </div>
+      )}
       {isConnected && onboarding.setup === "running" && (
-        <Notice tone="info">Setting up your test account and adding test money. This takes a few seconds.</Notice>
+        <Notice tone="info">Setting up your account and adding demo money. This takes a few seconds.</Notice>
       )}
       {isConnected && onboarding.setup === "error" && balance === 0 && (
         <div className="pm-pad" style={{ paddingBottom: 0 }}>

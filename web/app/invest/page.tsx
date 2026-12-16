@@ -7,7 +7,7 @@ import { parseUnits } from "viem";
 import { routerAbi, tokenAbi, vaultAbi } from "@parallel/shared";
 import { deployment } from "@/lib/config";
 import { useMarketOpen, useSteps } from "@/lib/hooks";
-import { PRODUCT_META, useProducts, useWallet, Notice, fmtMoney, useDeviation, usePricesReady, PricesLoading, MarketClosedNotice, useTestMoney, type Strategy } from "@/lib/pm";
+import { SignInButton, PRODUCT_META, useProducts, useWallet, Notice, fmtMoney, useDeviation, usePricesReady, PricesLoading, MarketClosedNotice, useTestMoney, type Strategy } from "@/lib/pm";
 
 type Step = "pick" | "confirm" | "done";
 
@@ -133,9 +133,9 @@ export default function Invest() {
         </button>
         {showRisks && (
           <ul className="pm-small pm-muted" style={{ margin: 0, paddingLeft: 18, display: "grid", gap: 8 }}>
-            <li>This is test money on a test network. Nothing here is a real investment.</li>
+            <li>This is a demo with simulated money. Nothing here is a real investment.</li>
             <li>Currency protection is simulated. A real hedge has costs and won&rsquo;t cancel every swing.</li>
-            <li>Prices, costs and rates come from the test contracts and are illustrative.</li>
+            <li>Prices, costs and rates are simulated and illustrative.</li>
           </ul>
         )}
         <button className="pm-btn wide" disabled={steps.running || !vault || parsed === 0n || shares === 0n} onClick={confirm}>
@@ -157,7 +157,7 @@ export default function Invest() {
       <div className="pm-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))" }}>
         {(["index", "basket"] as Strategy[]).map((k) => {
           const amt = Number(amounts[k] || 0);
-          const bad = amt > balance;
+          const bad = !!address && amt > balance;
           const disabled = amt <= 0 || bad || !ready;
           return (
             <section key={k} className="pm-product" aria-label={PRODUCT_META[k].name} aria-busy={!ready}>
@@ -175,7 +175,7 @@ export default function Invest() {
                   <input id={`amt-${k}`} inputMode="decimal" autoComplete="off" value={amounts[k]} aria-invalid={bad}
                     onChange={(e) => setAmounts((a) => ({ ...a, [k]: e.target.value.replace(/[^0-9.]/g, "") }))} />
                 </div>
-                {bad && <span role="alert" className="pm-small pm-neg">You have {fmtMoney(balance, symbol)} of test money.</span>}
+                {bad && <span role="alert" className="pm-small pm-neg">You have {fmtMoney(balance, symbol)} in your balance.</span>}
               </div>
               <div className="pm-row" style={{ flexWrap: "nowrap" }}>
                 {[100, 500, 1000].map((v) => (
@@ -191,17 +191,21 @@ export default function Invest() {
               {bad && (
                 <div className="pm-row" style={{ flexWrap: "nowrap" }}>
                   <button className="pm-chip" style={{ background: "#fff" }} disabled={balance <= 0} onClick={() => setAmounts((a) => ({ ...a, [k]: String(Math.floor(balance * 100) / 100) }))}>Use {fmtMoney(balance, symbol)}</button>
-                  <button className="pm-chip" style={{ background: "#fff" }} disabled={testMoney.busy} onClick={testMoney.add}>{testMoney.busy ? "Adding…" : "Add test money"}</button>
+                  <button className="pm-chip" style={{ background: "#fff" }} disabled={testMoney.busy} onClick={testMoney.add}>{testMoney.busy ? "Adding…" : "Add money"}</button>
                 </div>
               )}
-              <button className="pm-btn wide" disabled={disabled} onClick={() => { setSel(k); setStep("confirm"); steps.reset(); }}>
-                {!ready ? "Waiting for prices" : tooMuch(k) ? "More than you have" : amt > 0 ? `Invest ${fmtMoney(amt, symbol)}` : "Enter an amount"}
-              </button>
+              {address ? (
+                <button className="pm-btn wide" disabled={disabled} onClick={() => { setSel(k); setStep("confirm"); steps.reset(); }}>
+                  {!ready ? "Waiting for prices" : tooMuch(k) ? "More than you have" : amt > 0 ? `Invest ${fmtMoney(amt, symbol)}` : "Enter an amount"}
+                </button>
+              ) : (
+                <SignInButton label={`Sign in to invest${amt > 0 ? " " + fmtMoney(amt, symbol) : ""}`} className="pm-btn wide" />
+              )}
             </section>
           );
         })}
       </div>
-      <p className="pm-small pm-muted">Share prices can fall. Costs, rates and currency protection are illustrative and simulated on test contracts. Not affiliated with any stablecoin issuer.</p>
+      <p className="pm-small pm-muted">Share prices can fall. Costs, rates and currency protection are illustrative and simulated. Not affiliated with any stablecoin issuer.</p>
     </div>
   );
 }

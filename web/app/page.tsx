@@ -176,7 +176,7 @@ export default function Landing() {
       </section>
 
       <footer style={{ maxWidth: 1280, margin: "0 auto", padding: "36px 40px 48px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 16, fontSize: 12, color: "#56626e" }}>
-        <span>Demo on Base Sepolia · test money only · currency protection is simulated · rates and costs are illustrative</span>
+        <span>Demo only, no real money · currency protection is simulated · rates and costs are illustrative</span>
         <span>Not affiliated with any stablecoin issuer</span>
       </footer>
     </div>

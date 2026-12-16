@@ -8,7 +8,7 @@ import { morphoAbi, routerAbi, tokenAbi, marketParams } from "@parallel/shared";
 import { deployment } from "@/lib/config";
 import { useBalances, useSteps } from "@/lib/hooks";
 import { useMarkets } from "@/lib/lending";
-import { PRODUCT_META, useLoans, useWallet, useDeviation, safety, lltvOf, openLtvOf, Slash, Notice, fmtMoney, PricesLoading, type Loan } from "@/lib/pm";
+import { SignInButton, PRODUCT_META, useLoans, useWallet, useDeviation, safety, lltvOf, openLtvOf, Slash, Notice, fmtMoney, PricesLoading, type Loan } from "@/lib/pm";
 
 const oraclePriceAbi = [{ type: "function", name: "price", inputs: [], outputs: [{ type: "uint256" }], stateMutability: "view" }] as const;
 
@@ -45,7 +45,7 @@ export default function Borrow() {
 
       <p className="pm-small pm-muted" style={{ maxWidth: "80ch" }}>
         Interest is variable and rises with how much is borrowed. If your shares fall too far, some are sold to repay part of
-        the loan. Limits are illustrative and pending proper risk review. Lending runs on Morpho Blue test contracts.
+        the loan. Limits are illustrative and pending proper risk review. Lending runs on Morpho Blue.
       </p>
     </div>
   );
@@ -154,10 +154,10 @@ function Desk({ loan, paused, onDone }: { loan: Loan; paused: boolean; onDone: (
             If your shares fell about {(Math.max(0, dropToLiq) * 100).toFixed(0)}%, some would be sold to repay part of the loan.
           </p>
         )}
-        <button className="pm-btn wide" disabled={!address || steps.running || amt <= 0 || bad || paused || amt > available || !priceReady} onClick={borrow}>
+        {!address ? <SignInButton label="Sign in to borrow" className="pm-btn wide" /> : <button className="pm-btn wide" disabled={steps.running || amt <= 0 || bad || paused || amt > available || !priceReady} onClick={borrow}>
           {steps.running ? `${steps.label}…` : !priceReady ? "Waiting for prices" : paused ? "Borrowing paused" : amt > maxNew ? "More than you can borrow" : amt > available ? "Not enough in the pool" : amt > 0 ? `Borrow ${fmtMoney(amt, symbol)}` : "Enter an amount"}
-        </button>
-        {maxNew <= 0 && loan.borrowed === 0 && (
+        </button>}
+        {!!address && maxNew <= 0 && loan.borrowed === 0 && (
           <Notice tone="info">You don&rsquo;t own any {loan.strategy ? PRODUCT_META[loan.strategy].name : "shares"} yet. <Link href="/invest" className="pm-link">Invest first</Link>.</Notice>
         )}
         {steps.error && <Notice tone="red">{steps.error}</Notice>}

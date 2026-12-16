@@ -112,6 +112,16 @@ html { scroll-behavior: smooth; }
 
 /* system-map diagrams */
 .map-scroll { overflow-x: auto; }
+/* scroll shadows: a soft edge shows when there is more to see sideways */
+@media (max-width: 700px) {
+  .map-scroll {
+    background:
+      linear-gradient(90deg, var(--pm-card) 30%, transparent) left / 40px 100% no-repeat local,
+      linear-gradient(270deg, var(--pm-card) 30%, transparent) right / 40px 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, rgba(20, 34, 46, 0.22), transparent) left / 14px 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, rgba(20, 34, 46, 0.22), transparent) right / 14px 100% no-repeat scroll;
+  }
+}
 .map svg { display: block; width: 100%; height: auto; font-family: inherit; }
 .map-group rect { fill: var(--pm-line2); fill-opacity: 0.55; stroke: var(--pm-line); }
 .map-group rect.map-tab { fill: var(--pm-card); fill-opacity: 1; stroke: var(--pm-ink); stroke-opacity: 0.25; }
@@ -151,7 +161,7 @@ html { scroll-behavior: smooth; }
 .map-legend i.data { border-top: 2px dashed var(--pm-muted); }
 .map-swipe { display: none !important; }
 @media (max-width: 700px) {
-  .map svg { min-width: 680px; }
+  .map svg { min-width: 600px; }
   .map-swipe { display: inline-flex !important; margin-left: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .map-mover { display: none; } }

@@ -165,18 +165,29 @@ input[type="range"].pm-range { width: 100%; accent-color: var(--pm-accent); }
 .pm-money-card .pm-icon { width: 52px; height: 52px; }
 .pm-amt input { border: 0 !important; box-shadow: none !important; outline: none !important; border-radius: 0 !important; background: transparent !important; }
 
+/* signed-out preview strip */
+.pm-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 12px 32px; background: var(--pm-accent-soft); border-bottom: 1px solid var(--pm-line); font-size: 14px; color: var(--pm-accent-text); }
+.pm-preview span { flex: 1 1 280px; }
+
 /* phone: compact top bar instead of a full-height sidebar */
 @media (max-width: 900px) {
   .pm-app { flex-direction: column; flex-wrap: nowrap; }
   .pm-side { flex: none; width: 100%; gap: 10px; padding: 12px 16px; }
-  .pm-nav { flex-direction: row; overflow-x: auto; gap: 4px; }
-  .pm-nav a { min-height: 38px; padding: 0 12px; white-space: nowrap; }
+  .pm-nav { flex-direction: row; gap: 2px; }
+  .pm-nav a { flex: 1 1 0; justify-content: center; min-height: 40px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
+  .pm-nav a .pm-slash { display: none; }
+  .pm-preview { padding: 12px 16px; }
   .pm-foot { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 0; padding: 10px 0 0; }
-  .pm-foot small { display: none; }
+  .pm-foot small { flex-basis: 100%; order: 9; }
   .pm-money { flex-direction: row; align-items: baseline; gap: 6px; }
   .pm-money strong { font-size: 16px; }
   .pm-pad { padding: 20px 16px; }
-  .pm-split, .pm-grid { grid-template-columns: 1fr !important; }
+  .pm-split, .pm-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .pm-split > *, .pm-grid > * { min-width: 0; }
+  .pm-product .pm-row, .pm-panel .pm-row { flex-wrap: wrap !important; }
+  .pm-product .pm-chip { flex: 1 1 0; padding: 0 8px; }
+  .pm-amt, .pm-amt input, .pm-input, .pm-input input { min-width: 0; max-width: 100%; }
+  .pm-amt input { width: 100%; }
   .pm-stats { min-width: 0 !important; }
   .pm-big { font-size: 44px; }
 }

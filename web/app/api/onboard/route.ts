@@ -30,7 +30,7 @@ export async function POST(req: Request) {
   })) as bigint;
   const { timestamp } = await pub.getBlock();
   if (next > timestamp) {
-    return NextResponse.json({ error: "Test funds were already claimed in the last 24 hours." }, { status: 429 });
+    return NextResponse.json({ error: "Demo money was already added in the last 24 hours." }, { status: 429 });
   }
 
   const result: { gas?: Hex; claim?: Hex } = {};

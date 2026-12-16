@@ -50,7 +50,7 @@ export default function Home() {
 
   const parts: [string, string][] = [
     ["Invested", fmtMoney(invested, symbol)],
-    ["Test money", fmtMoney(balance, symbol)],
+    ["Cash", fmtMoney(balance, symbol)],
     ["Earning", fmtMoney(earning, symbol)],
     ["Borrowed", borrowed > 0 ? "−" + fmtMoney(borrowed, symbol) : fmtMoney(0, symbol)],
   ];

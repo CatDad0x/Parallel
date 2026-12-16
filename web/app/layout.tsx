@@ -6,7 +6,7 @@ import { Shell } from "@/components/Shell";
 
 export const metadata: Metadata = {
   title: "Parallel",
-  description: "Invest in US shares in your own currency, with currency protection, and borrow against what you hold. Testnet demo.",
+  description: "Invest in US shares in your own currency, with currency protection, and borrow against what you hold. Demo.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

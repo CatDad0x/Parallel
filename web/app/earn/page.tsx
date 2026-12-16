@@ -7,7 +7,7 @@ import { morphoAbi, tokenAbi, marketParams } from "@parallel/shared";
 import { deployment } from "@/lib/config";
 import { useSteps } from "@/lib/hooks";
 import { useMarkets, type MarketState } from "@/lib/lending";
-import { useLoans, useWallet, PRODUCT_META, Notice, fmtMoney, Slash } from "@/lib/pm";
+import { SignInButton, useLoans, useWallet, PRODUCT_META, Notice, fmtMoney, Slash } from "@/lib/pm";
 
 const KIND = { index: { label: "Safer", sub: "Lent against the S&P 500 investment" }, basket: { label: "Higher yield", sub: "Lent against the US tech investment" } } as const;
 
@@ -27,7 +27,7 @@ export default function Earn() {
       </div>
       <div className="pm-stats" style={{ maxWidth: 420 }}>
         <div className="pm-stat"><span>You&rsquo;re earning on</span><strong className="num">{fmtMoney(earning, symbol, 2)}</strong></div>
-        <div className="pm-stat"><span>Test money</span><strong className="num">{fmtMoney(balance, symbol)}</strong></div>
+        <div className="pm-stat"><span>Cash</span><strong className="num">{fmtMoney(balance, symbol)}</strong></div>
       </div>
 
       <div className="pm-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" }}>
@@ -97,9 +97,9 @@ function Panel({ st, onDone }: { st: MarketState; onDone: () => void }) {
           <button className="pm-link" onClick={() => setAmt((Math.floor(max * 100) / 100).toString())}>Use max</button>
         </div>
       </div>
-      <button className="pm-btn wide" disabled={!address || steps.running || v === 0n || over} onClick={go}>
+      {!address ? <SignInButton label={mode === "supply" ? "Sign in to lend" : "Sign in to withdraw"} className="pm-btn wide" /> : <button className="pm-btn wide" disabled={steps.running || v === 0n || over} onClick={go}>
         {steps.running ? `${steps.label}…` : over ? "More than available" : mode === "supply" ? "Lend" : "Withdraw"}
-      </button>
+      </button>}
       {steps.error && <Notice tone="red">{steps.error}</Notice>}
       {steps.done && <Notice tone="ok">{steps.done}</Notice>}
       <span className="pm-small pm-muted">Product: {PRODUCT_META[deployment.vaults.find((x) => x.address === st.m.collateralToken)?.strategy ?? "index"].name}</span>
